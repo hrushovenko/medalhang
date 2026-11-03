@@ -1,0 +1,54 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams } from "react-router-dom";
+import { api, ApiRequestError } from "../api";
+import { formatDate, formatKm } from "../format";
+
+export function RaceDetailPage() {
+  const { slug = "" } = useParams();
+  const { data: race, error, isPending } = useQuery({
+    queryKey: ["race", slug],
+    queryFn: () => api.race(slug),
+  });
+
+  if (isPending) return <p>Loading…</p>;
+  if (error instanceof ApiRequestError && error.status === 404) {
+    return (
+      <>
+        <h1>Race not found</h1>
+        <Link to="/">Back to races</Link>
+      </>
+    );
+  }
+  if (!race) return <p role="alert">Could not load the race.</p>;
+
+  return (
+    <article>
+      <Link to="/">← All races</Link>
+      <h1>{race.name}</h1>
+      <p className="muted">
+        <time dateTime={race.startDate}>{formatDate(race.startDate)}</time> · {race.city},{" "}
+        {race.country}
+      </p>
+      {race.description && <p>{race.description}</p>}
+
+      <h2>Distances</h2>
+      <ul className="chips">
+        {race.distances.map((d) => (
+          <li key={d.id} className="chip">
+            {d.label} <span className="muted">({formatKm(d.distanceM)})</span>
+          </li>
+        ))}
+      </ul>
+
+      {race.website && (
+        <p>
+          <a href={race.website} target="_blank" rel="noreferrer">
+            Official website
+          </a>
+        </p>
+      )}
+
+      {/* TODO (you): "Add to my season" button → season_entries. See docs/ROADMAP.md */}
+    </article>
+  );
+}

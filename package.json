@@ -1,0 +1,19 @@
+{
+  "name": "medalhang",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @medalhang/api --filter @medalhang/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @medalhang/api test",
+    "e2e": "pnpm --filter @medalhang/web e2e",
+    "db:up": "docker compose up -d db",
+    "db:generate": "pnpm --filter @medalhang/api db:generate",
+    "db:migrate": "pnpm --filter @medalhang/api db:migrate",
+    "db:seed": "pnpm --filter @medalhang/api db:seed"
+  }
+}

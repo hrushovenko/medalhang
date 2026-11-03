@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: medalhang
+          POSTGRES_PASSWORD: medalhang
+          POSTGRES_DB: medalhang
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U medalhang"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://medalhang:medalhang@localhost:5432/medalhang
+      TEST_DATABASE_URL: postgres://medalhang:medalhang@localhost:5432/medalhang_test
+      WEB_ORIGIN: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Create test database
+        run: PGPASSWORD=medalhang psql -h localhost -U medalhang -c "CREATE DATABASE medalhang_test;"
+
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+      - name: Prepare e2e database
+        run: pnpm db:migrate && pnpm db:seed
+      - name: Install Playwright browser
+        run: pnpm --filter @medalhang/web exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7

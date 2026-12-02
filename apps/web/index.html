@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="MedalHang: plan your race season and hang your medals." />
     <title>MedalHang</title>
+    <script>
+      // Apply the theme before first paint to avoid a flash of the light theme.
+      // Saved choice wins; otherwise follow the OS setting. Key must match src/theme.ts.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem("mh-theme");
+        } catch (e) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

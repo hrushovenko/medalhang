@@ -1,9 +1,11 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useLogout, useMe } from "../auth";
+import { useTheme } from "../theme";
 
 export function Layout() {
   const { data: me } = useMe();
   const logout = useLogout();
+  const { theme, toggle: toggleTheme } = useTheme();
 
   return (
     <>
@@ -46,6 +48,18 @@ export function Layout() {
                   </li>
                 </>
               )}
+              <li>
+                <button
+                  type="button"
+                  className="btn btn--ghost theme-toggle"
+                  aria-label="Dark mode"
+                  aria-pressed={theme === "dark"}
+                  title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                  onClick={toggleTheme}
+                >
+                  <span aria-hidden="true">{theme === "dark" ? "☀️" : "🌙"}</span>
+                </button>
+              </li>
             </ul>
           </nav>
         </div>

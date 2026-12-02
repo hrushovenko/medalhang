@@ -33,6 +33,24 @@ test("user signs up and sees their name in the header", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Add race" })).toHaveCount(0);
 });
 
+test("theme toggle switches to dark mode and remembers it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const html = page.locator("html");
+  const toggle = page.getByRole("button", { name: "Dark mode" });
+
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+  await toggle.click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Dark mode" })).toHaveAttribute("aria-pressed", "true");
+});
+
 test("admin adds a race", async ({ page }) => {
   const name = `E2E Race ${Date.now()}`;
   await page.goto("/login");

@@ -87,4 +87,6 @@ export type Paginated<T> = {
 export type ApiError = {
   error: string;
   details?: unknown;
+  // Set on 500s: the id to look up in the server logs (also in the x-request-id header).
+  requestId?: string;
 };

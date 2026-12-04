@@ -13,6 +13,8 @@ export class ApiRequestError extends Error {
     public status: number,
     message: string,
     public details?: unknown,
+    // Server-side id of the failed request: lets support find it in the API logs.
+    public requestId?: string,
   ) {
     super(message);
   }
@@ -29,7 +31,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     const err = body as ApiError | null;
-    throw new ApiRequestError(res.status, err?.error ?? res.statusText, err?.details);
+    // The body carries it on 500s; the header covers responses without a JSON body
+    // (e.g. a proxy error page).
+    const requestId = err?.requestId ?? res.headers.get("x-request-id") ?? undefined;
+    throw new ApiRequestError(res.status, err?.error ?? res.statusText, err?.details, requestId);
   }
   return body as T;
 }

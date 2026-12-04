@@ -30,6 +30,7 @@ Run from the repo root (pnpm workspace, Node ≥22).
 ## Architecture
 - **Shared contracts:** `@medalhang/shared` is consumed as TypeScript source (no build step). API validates with its Zod schemas; web uses the inferred types.
 - **API app factory:** `buildApp({ db, webOrigin })` in `apps/api/src/app.ts` is used by both `server.ts` and tests. It registers cookies/CORS, the auth plugin, the central error handler (maps `HttpError` and Fastify 4xx to `{ error, details }`, everything else to a generic 500), then each module's routes. A new module must be wired in here.
+- **Request id:** `lib/request-id.ts` gives each request an id (a valid incoming `x-request-id`, else a UUID). It is `req.id`, the `reqId` on every `req.log` line, the `x-request-id` response header and `requestId` in 500 bodies. Log through `req.log`, not `console`, to keep it.
 - **Auth:** server-side sessions. The `mh_session` httpOnly cookie holds a random id; `plugins/auth.ts` resolves it into `request.user` in a `preHandler` hook on every request.
 - **Services** are factories taking `db` (`createRaceService(db)`); they return API types from `@medalhang/shared`, not raw rows.
 - **ESM:** API imports use `.js` extensions on relative paths.

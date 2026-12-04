@@ -51,6 +51,23 @@ test("theme toggle switches to dark mode and remembers it", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Dark mode" })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("server error shows a reference code the user can report", async ({ page }) => {
+  // Simulate an API failure: a real 500 can't be triggered on demand.
+  await page.route("**/api/races?*", (route) =>
+    route.fulfill({
+      status: 500,
+      contentType: "application/json",
+      headers: { "x-request-id": "e2e-req-500" },
+      body: JSON.stringify({ error: "Internal server error", requestId: "e2e-req-500" }),
+    }),
+  );
+  await page.goto("/");
+
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("Could not load races");
+  await expect(alert).toContainText("Error code: e2e-req-500");
+});
+
 test("admin adds a race", async ({ page }) => {
   const name = `E2E Race ${Date.now()}`;
   await page.goto("/login");

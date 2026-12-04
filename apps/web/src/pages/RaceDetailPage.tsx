@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiRequestError } from "../api";
+import { ErrorCode } from "../components/FieldError";
 import { formatDate, formatKm } from "../format";
 
 export function RaceDetailPage() {
@@ -19,7 +20,14 @@ export function RaceDetailPage() {
       </>
     );
   }
-  if (!race) return <p role="alert">Could not load the race.</p>;
+  if (!race) {
+    return (
+      <p role="alert">
+        Could not load the race.
+        <ErrorCode error={error} />
+      </p>
+    );
+  }
 
   return (
     <article>

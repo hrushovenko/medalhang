@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api";
+import { ErrorCode } from "../components/FieldError";
 import { formatDate, formatKm } from "../format";
 
 const DISTANCE_PRESETS = [
@@ -17,7 +18,7 @@ export function RacesPage() {
   // Filters live in the URL: shareable links, back button works.
   const [params, setParams] = useSearchParams();
 
-  const { data, isPending, isError, isFetching } = useQuery({
+  const { data, error, isPending, isError, isFetching } = useQuery({
     queryKey: ["races", params.toString()],
     queryFn: () => api.races(params),
     placeholderData: keepPreviousData,
@@ -67,7 +68,12 @@ export function RacesPage() {
       </form>
 
       {isPending && <p>Loading races…</p>}
-      {isError && <p role="alert">Could not load races. Try again later.</p>}
+      {isError && (
+        <p role="alert">
+          Could not load races. Try again later.
+          <ErrorCode error={error} />
+        </p>
+      )}
 
       {data && (
         <section aria-busy={isFetching} aria-labelledby="results-title">

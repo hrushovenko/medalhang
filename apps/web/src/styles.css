@@ -7,11 +7,34 @@
   --accent: #b8860b; /* medal gold */
   --accent-strong: #8a6508;
   --danger: #b42318;
+  --on-text: #ffffff; /* text on a var(--text) background, e.g. .btn */
+  --input-bg: #ffffff;
+  --chip-bg: #fbf3dc;
+  --chip-border: #efdca5;
   --radius: 12px;
+  color-scheme: light;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
   line-height: 1.5;
+}
+
+/* Warm dark theme. Gold gets lighter so it stays readable on dark surfaces.
+   Contrast (WCAG): text 14.7:1, muted 6.6:1, links 10.5:1, danger 6.1:1 on --surface. */
+:root[data-theme="dark"] {
+  --bg: #15130f;
+  --surface: #1f1c17;
+  --text: #f2eee6;
+  --muted: #a8a196;
+  --border: #4a443a;
+  --accent: #e0b443;
+  --accent-strong: #f0c75e;
+  --danger: #f97066;
+  --on-text: #15130f;
+  --input-bg: #15130f;
+  --chip-bg: #3a2f12;
+  --chip-border: #5c4a1c;
+  color-scheme: dark;
 }
 
 * {
@@ -100,6 +123,16 @@ a {
   align-items: center;
 }
 
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  line-height: 1;
+}
+
 .main {
   padding-top: 2rem;
   padding-bottom: 4rem;
@@ -122,7 +155,7 @@ a {
   border-radius: 999px;
   padding: 0.55rem 1.1rem;
   background: var(--text);
-  color: #fff !important;
+  color: var(--on-text) !important;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -144,7 +177,8 @@ select {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--input-bg);
+  color: var(--text);
   width: 100%;
 }
 
@@ -186,8 +220,8 @@ label {
   gap: 0.5rem;
 }
 .chip {
-  background: #fbf3dc;
-  border: 1px solid #efdca5;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
   border-radius: 999px;
   padding: 0.15rem 0.7rem;
   font-size: 0.9rem;

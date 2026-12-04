@@ -1,9 +1,9 @@
 // Demo data for local development and e2e tests.
 // Races here are placeholders, not a real calendar: replace with real data later.
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { createDb } from "./client.js";
-import { users } from "./schema.js";
+import { races, users } from "./schema.js";
 import { createRaceService } from "../modules/races/service.js";
 
 const url = process.env.DATABASE_URL;
@@ -69,13 +69,36 @@ try {
       .returning();
   }
 
-  const races = createRaceService(db);
+  // Idempotency is keyed by name, not slug: dates are relative to today and the slug
+  // contains the year, so a re-seed after the year rolls over would create a new slug
+  // and duplicate every demo race. One demo race per name, whatever its date.
+  // Only races created by the seed admin count: never touch races added through the app.
+  const existing = await db
+    .select({ id: races.id, name: races.name })
+    .from(races)
+    .where(
+      and(
+        eq(races.createdBy, admin!.id),
+        inArray(races.name, demoRaces.map((r) => r.name)),
+      ),
+    )
+    .orderBy(asc(races.createdAt));
+
+  const raceService = createRaceService(db);
   for (const race of demoRaces) {
-    try {
-      await races.create({ ...race, country: "UA" }, admin!.id);
-    } catch {
-      // Already seeded: slug conflict. Seeding stays idempotent.
+    const [keep, ...duplicates] = existing.filter((r) => r.name === race.name);
+    if (!keep) {
+      await raceService.create({ ...race, country: "UA" }, admin!.id);
+      continue;
     }
+    // Clean up duplicates left by older versions of this seed (distances cascade).
+    if (duplicates.length) {
+      await db.delete(races).where(inArray(races.id, duplicates.map((r) => r.id)));
+      console.log(`Removed ${duplicates.length} duplicate(s) of "${race.name}"`);
+    }
+    // Keep demo races upcoming: move the date forward on every seed.
+    // The slug keeps its original year; it is only an identifier.
+    await db.update(races).set({ startDate: race.startDate }).where(eq(races.id, keep.id));
   }
   console.log(`Seeded. Admin login: ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}`);
 } finally {

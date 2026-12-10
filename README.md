@@ -33,7 +33,7 @@ Demo admin: `admin@medalhang.local` / `admin12345`
 |---|---|
 | `pnpm dev` | API + web in watch mode |
 | `pnpm test` | API integration tests (uses `medalhang_test` DB) |
-| `pnpm e2e` | Playwright tests (needs migrated + seeded DB) |
+| `pnpm e2e` | Playwright tests on their own `medalhang_e2e` DB (recreated each run) and ports 3100/5174; only Postgres must be running |
 | `pnpm typecheck` | TypeScript across all packages |
 | `pnpm db:generate` | Create a migration after editing `apps/api/src/db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations |

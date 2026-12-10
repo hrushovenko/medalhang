@@ -39,8 +39,7 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-      - name: Prepare e2e database
-        run: pnpm db:migrate && pnpm db:seed
+      # No DB prep step: the e2e API server creates, migrates and seeds medalhang_e2e itself.
       - name: Install Playwright browser
         run: pnpm --filter @medalhang/web exec playwright install --with-deps chromium
       - run: pnpm e2e

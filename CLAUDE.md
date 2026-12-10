@@ -16,6 +16,7 @@ MedalHang: runners find races, plan a season (A/B/C priorities, target times) an
 - Every new endpoint gets integration tests in `apps/api/test` (happy path, 400, 401/403, 404).
 - Web: server state via TanStack Query, filters in URL search params, accessible forms (labels, `role="alert"` for errors).
 - Colors only via CSS variables in `apps/web/src/styles.css`; every color needs a value in both the light `:root` and `:root[data-theme="dark"]` blocks.
+- After changing code, run the `verify` skill (`.claude/skills/verify`) before calling the work done or committing: review (by the independent read-only `reviewer` subagent for API, DB, auth or large changes), test-integrity check, typecheck and tests. A Stop hook in `.claude/settings.json` enforces it. A failing test is evidence about the code: change a test only with a stated reason.
 
 ## Commands
 Run from the repo root (pnpm workspace, Node ≥22).

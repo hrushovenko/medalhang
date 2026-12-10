@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/verify/scripts/verify-gate.mjs\" check",
+            "timeout": 30,
+            "statusMessage": "Checking whether code changes are verified…"
+          }
+        ]
+      }
+    ]
+  }
+}

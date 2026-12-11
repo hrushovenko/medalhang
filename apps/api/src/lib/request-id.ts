@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { IncomingMessage } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 
 export const REQUEST_ID_HEADER = "x-request-id";
@@ -8,9 +8,16 @@ export const REQUEST_ID_HEADER = "x-request-id";
 // that ends up in every log line: accept only short, log-safe values.
 const incomingIdSchema = z.string().regex(/^[A-Za-z0-9._-]{1,128}$/);
 
-// Fastify calls this once per request; the result becomes `req.id` and the `reqId`
-// field on every log line written through `req.log`.
 export function genReqId(req: IncomingMessage): string {
   const incoming = incomingIdSchema.safeParse(req.headers[REQUEST_ID_HEADER]);
   return incoming.success ? incoming.data : randomUUID();
+}
+
+// Express-level middleware, registered first in configureApp(): it runs for every request,
+// unknown routes included, before Nest routing. Sets `req.id` (pino-http reuses it for the
+// log lines) and echoes it in the response header.
+export function requestId(req: IncomingMessage, res: ServerResponse, next: () => void) {
+  req.id = genReqId(req);
+  res.setHeader(REQUEST_ID_HEADER, req.id);
+  next();
 }

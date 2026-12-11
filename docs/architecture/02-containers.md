@@ -13,7 +13,7 @@ flowchart LR
     subgraph mh["MedalHang"]
         direction LR
         web["<b>Web SPA</b><br/>React 19 + Vite<br/>TanStack Query, React Router<br/><code>apps/web</code>"]
-        api["<b>API</b><br/>Node 22 + Fastify 5<br/>Zod, Drizzle ORM<br/><code>apps/api</code>"]
+        api["<b>API</b><br/>Node 22 + NestJS 11 (Express)<br/>Zod, Drizzle ORM<br/><code>apps/api</code>"]
         db[("<b>PostgreSQL 16</b><br/>users, sessions,<br/>races, race_distances")]
         shared["<b>@medalhang/shared</b><br/>Zod schemas and types<br/><code>packages/shared</code>"]
     end
@@ -31,7 +31,7 @@ flowchart LR
 flowchart LR
     browser["Browser<br/>localhost:5173"]
     vite["Vite dev server<br/>:5173"]
-    api["Fastify API<br/>:3000"]
+    api["NestJS API<br/>:3000"]
     pg[("Postgres in Docker<br/>:5432<br/>medalhang + medalhang_test")]
 
     browser --> vite
@@ -50,7 +50,7 @@ flowchart LR
     subgraph mh["MedalHang"]
         direction LR
         web["<b>Web SPA</b><br/>React"]
-        api["<b>API</b><br/>Fastify"]
+        api["<b>API</b><br/>NestJS"]
         worker["<b>Worker</b><br/>background jobs:<br/>photo resizing, reminders,<br/>scrapers<br/>(planned)"]:::planned
         db[("<b>PostgreSQL</b><br/>application data<br/>+ job queue (pg-boss)")]
     end
@@ -83,4 +83,4 @@ flowchart LR
 | **Monorepo with `shared`** | One Zod schema validates the request on the server and gives the client its types: fewer mismatches | OpenAPI + client generation: more standard for public APIs, but more tooling |
 | **Separate Worker** | Photo resizing or mail-outs must not block an HTTP request; the worker scales separately | Do everything in the API: simpler, but one slow resize slows down every user |
 | **Queue in Postgres (pg-boss)** | No new service; the job and the data share one transaction | Redis + BullMQ: faster at large volumes, but one more service to deploy and monitor |
-| **Direct upload to S3 (presigned URL)** | Large videos don't pass through our Node server | Via `@fastify/multipart` (as in the ROADMAP): simpler to start with photos, but not for videos |
+| **Direct upload to S3 (presigned URL)** | Large videos don't pass through our Node server | Through the API with Multer (`FileInterceptor`, as in the ROADMAP): simpler to start with photos, but not for videos |

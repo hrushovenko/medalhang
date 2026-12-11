@@ -5,7 +5,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { fileURLToPath } from "node:url";
 import { createDb } from "./client.js";
 import { races, users } from "./schema.js";
-import { createRaceService } from "../modules/races/service.js";
+import { RaceService } from "../modules/races/races.service.js";
 
 export const ADMIN_EMAIL = "admin@medalhang.local";
 export const ADMIN_PASSWORD = "admin12345";
@@ -82,7 +82,7 @@ export async function runSeed(databaseUrl: string) {
       )
       .orderBy(asc(races.createdAt));
 
-    const raceService = createRaceService(db);
+    const raceService = new RaceService(db);
     for (const race of demoRaces) {
       const [keep, ...duplicates] = existing.filter((r) => r.name === race.name);
       if (!keep) {

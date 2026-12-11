@@ -9,7 +9,7 @@ Runners find races, build a season plan (A/B/C priorities, target times), and ke
 | Layer | Tech |
 |---|---|
 | Web | React 19, Vite, React Router, TanStack Query |
-| API | Node 22, Fastify 5, Zod |
+| API | Node 22, NestJS 11 (Express), Zod, pino |
 | DB | PostgreSQL 16, Drizzle ORM + migrations |
 | Shared | `@medalhang/shared`: Zod schemas and types used by both sides |
 | Tests | Vitest (API integration, real Postgres), Playwright (e2e) |
@@ -44,13 +44,14 @@ Demo admin: `admin@medalhang.local` / `admin12345`
 apps/
   api/
     src/
-      app.ts              # app factory (used by server and tests)
+      app.module.ts       # root module: logger, DbModule, feature modules
+      create-app.ts       # global HTTP setup (used by server and tests)
       server.ts           # entry point, graceful shutdown
       env.ts              # validated config
-      db/                 # Drizzle schema, client, migrate, seed
-      plugins/auth.ts     # session cookie → request.user, requireUser/requireRole
+      common/             # exception filter, Zod validation pipe
+      db/                 # Drizzle schema, client, DbModule, migrate, seed
       modules/
-        auth/             # register, login, logout, me
+        auth/             # register, login, logout, me; AuthGuard, RolesGuard, @CurrentUser
         races/            # list (filters + pagination), get by slug, create
     test/                 # integration tests via app.inject()
     drizzle/              # SQL migrations
@@ -69,7 +70,7 @@ packages/
 - **Server-side sessions in an httpOnly cookie** instead of JWT in localStorage: logout really invalidates the session, and the token is not reachable from JS (XSS).
 - **Vite proxy for `/api`** in dev: same origin, so cookies work without CORS issues.
 - **Zod schemas in a shared package**: the API validates with them, the web gets the types for free.
-- **App factory** (`buildApp`): tests run against the real app with a test DB, no HTTP server needed.
+- **NestJS with Express** ([ADR 0002](docs/decisions/0002-migrate-api-to-nestjs.md)): modules, DI, guards for auth, pipes for validation. Tests build the real app with a test DB through the same `configureApp()`, no HTTP server needed.
 - **Distances in meters as integers**: no floating point surprises (21.0975 km).
 - **Filters in the URL** on the races page: shareable links, back button works.
 

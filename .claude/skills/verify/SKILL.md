@@ -51,7 +51,7 @@ If a check cannot run (Postgres down, browser missing), do not count it as passe
 ### 4. Review the diff
 You are the author, and authors read their diff through what they meant to write. So for non-trivial changes the review goes to the independent `reviewer` subagent (`.claude/agents/reviewer.md`), which starts with a fresh context and is read-only.
 
-**Delegate to `reviewer` when the diff** touches API logic (`service.ts`, `routes.ts`, plugins, `app.ts`), the DB (`schema.ts`, migrations, seed), auth or ownership, or has more than ~100 changed lines outside tests. **Review it yourself** for small, low-risk changes (CSS, copy, a one-line fix, docs-adjacent config). A cold subagent costs time and tokens, so spend it where a missed bug is expensive.
+**Delegate to `reviewer` when the diff** touches API logic (`*.service.ts`, `*.controller.ts`, guards, pipes, filters, `app.module.ts`, `create-app.ts`), the DB (`schema.ts`, migrations, seed), auth or ownership, or has more than ~100 changed lines outside tests. **Review it yourself** for small, low-risk changes (CSS, copy, a one-line fix, docs-adjacent config). A cold subagent costs time and tokens, so spend it where a missed bug is expensive.
 
 When delegating, call the Agent tool with `subagent_type: "reviewer"` and a prompt that contains:
 - the base ref (`git merge-base HEAD origin/main`);

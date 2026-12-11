@@ -119,3 +119,13 @@ One branch, `feat/nestjs`, one commit per step, and after each step `verify` wit
 - **Cons:** more code and ceremony per endpoint; a new dependency on SWC in dev, build and tests; decorators and `reflect-metadata` are "magic" you have to understand to debug.
 - **What has to be updated:** the conventions in `CLAUDE.md` (`requireUser` → guards, `routes.ts` → controllers), the reviewer checklist in `.claude/skills/verify/references/review-checklist.md` and the [03-api-components.md](../architecture/03-api-components.md) diagram, per [ADR 0001](0001-diagrams-as-code-mermaid.md).
 - **Possible future ADRs:** `class-validator` on one endpoint for comparison; Prisma instead of Drizzle; Jest instead of Vitest. Each separately, and only after this migration.
+
+## Implementation notes (2026-12-11)
+
+The decision above was implemented as written. Four details turned out differently from the plan; the text above is kept as it was decided.
+
+- **`inject()` uses light-my-request, not supertest.** Fastify's `inject()` is built on light-my-request, which drives any Node request listener, including the Express app under Nest. The tests get exactly the response object they were written against (`statusCode`, `json()`, `cookies`), with no hand-written imitation. The three test files are byte-for-byte unchanged: 21/21 green before and after.
+- **The session is resolved in `AuthGuard`, not in a middleware.** A middleware would query the sessions table on every request, public ones included; the guard does it only on routes that need a user. Guards still run before pipes, so 401/403 come before 400, as before.
+- **The test DB comes in through `AppModule.forRoot({ db })`**, not `overrideProvider(DB)`: the same entry point the server uses, and nothing to override.
+- **Build and dev use tsup with the `unplugin-swc` esbuild plugin**, not `nest start -b swc`: the API is an ESM package that bundles `@medalhang/shared` from TypeScript source, which tsup already handled. `pnpm dev` runs `tsup --watch` and restarts the built server.
+- **Found on the way:** pino-http logs all request headers by default, so session cookies are redacted (`app.module.ts`, with a test); Express sends `x-powered-by`, which is disabled. The independent review found that Nest's default body parsers accept form-encoded bodies, which Fastify didn't: that opens login CSRF from a cross-site form, so the API parses JSON only (`NEST_APP_OPTIONS`, with a test).

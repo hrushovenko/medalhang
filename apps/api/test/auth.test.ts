@@ -72,6 +72,19 @@ describe("auth", () => {
     expect(res.json().details).toHaveProperty("password");
   });
 
+  it("accepts JSON only: a form-encoded login with valid credentials sets no session (login CSRF)", async () => {
+    await ctx.app.inject({ method: "POST", url: "/api/auth/register", payload: credentials });
+    // A cross-site HTML form can send this without a CORS preflight.
+    const res = await ctx.app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      payload: `email=${encodeURIComponent(credentials.email)}&password=${credentials.password}`,
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.cookies.map((c) => c.name)).not.toContain("mh_session");
+  });
+
   it("logout invalidates the session", async () => {
     const reg = await ctx.app.inject({
       method: "POST",

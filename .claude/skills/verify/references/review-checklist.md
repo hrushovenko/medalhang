@@ -10,14 +10,14 @@ Go through the sections that the diff touches. For each problem, record `file:li
 - Off-by-one errors in loops, slices, ranges and date math.
 
 ## 2. Project conventions (CLAUDE.md)
-- **Input validation:** every body, query and params goes through `parse(schema, …)` from `apps/api/src/lib/http.ts`. Schemas live in `packages/shared`, never inline in routes (route params may use a local `z.object`).
-- **Layering:** `routes.ts` is HTTP only (parse → call service → status code). Logic and DB access live in `service.ts`. A route that touches `db` directly is a finding.
+- **Input validation:** every `@Body()`, `@Query()` and `@Param()` goes through `new ZodValidationPipe(schema)` (`src/common/zod-validation.pipe.ts`); code outside controllers uses `parse()`. A controller parameter without a pipe is unvalidated input. Schemas live in `packages/shared`, never inline in controllers (route params may use a local `z.object`).
+- **Layering:** `*.controller.ts` is HTTP only (validate → call service → status code, cookies). Logic and DB access live in the `@Injectable` `*.service.ts`, which gets the DB via `@Inject(DB)`. A controller that touches `db` directly is a finding. A new module is registered in `AppModule`; a module using the auth guards imports `AuthModule`.
 - **Errors:** expected failures throw `HttpError(status, message)`. No internals in messages (SQL, stack traces, the existence of other users' data).
-- **Auth:** `requireUser` / `requireRole` in the route. **Ownership is checked in the service:** query by `id AND user_id`, or load the row and compare. A missing ownership check is a security bug, not a nit.
+- **Auth:** `@UseGuards(AuthGuard)` on routes that need a user, `@UseGuards(AuthGuard, RolesGuard)` + `@Roles(...)` for roles (order matters: AuthGuard first). `@CurrentUser()` only behind AuthGuard. A POST without `@HttpCode` answers 201, so check every non-create POST sets its code. **Ownership is checked in the service:** query by `id AND user_id`, or load the row and compare. A missing ownership check is a security bug, not a nit.
 - **Types:** no `any`, no `as` casts that hide a real mismatch, no non-null `!` without a reason the reader can see. `noUncheckedIndexedAccess` is on, so `arr[0]` is `T | undefined`. Handle it.
 - **DB changes:** a `schema.ts` change comes with a generated migration in `apps/api/drizzle/` (`pnpm db:generate`). A hand-edited old migration is a finding.
 - **Tests for endpoints:** each new endpoint has integration tests covering happy path, 400, 401/403 and 404. A new table is added to the `TRUNCATE` in `apps/api/test/helpers.ts` `reset()`.
-- **Logging:** use `req.log`, not `console`, so the `reqId` is kept.
+- **Logging:** use `req.log` (or an injected `PinoLogger`), not `console`, so the `reqId` is kept. Nothing secret in log fields (cookies are redacted in `app.module.ts`; extend `redact` for new secrets).
 - **Web:** server state through TanStack Query (no `useEffect` + `fetch`). Filters live in URL search params. Forms have `<label>`s and `role="alert"` errors. Colors come only from CSS variables, and each new variable has a value in **both** `:root` and `:root[data-theme="dark"]`.
 
 ## 3. Security
@@ -26,6 +26,7 @@ Go through the sections that the diff touches. For each problem, record `file:li
 - Authorization on every new route, including GET. Could user A read or change user B's data by changing an id?
 - Secrets: nothing hard-coded. New config goes through `env.ts` (validated) and `.env.example`.
 - Cookies stay `httpOnly` and `sameSite`, with `secure` in production.
+- Request bodies stay JSON only (`NEST_APP_OPTIONS` + `useBodyParser("json")` in `create-app.ts`). A form-encoded or text body parser makes cookie-authenticated POSTs reachable from a cross-site HTML form without a CORS preflight (CSRF).
 
 ## 4. Tests (beyond the integrity script)
 - New behaviour has a test that would **fail without the change** (mentally revert the fix: does a test go red?).
@@ -36,7 +37,7 @@ Go through the sections that the diff touches. For each problem, record `file:li
 ## 5. Design and maintainability
 - The simplest thing that works. No speculative abstraction, no unused parameters or exports, no dead code, no leftover debug output.
 - Names say what things are. Comments explain *why*, not *what*.
-- Reuse what exists (`parse`, `HttpError`, `setupTestApp`, `loginAs`, `slugify`, `api.ts` `request`) instead of writing near-duplicates.
+- Reuse what exists (`ZodValidationPipe`, `parse`, `HttpError`, the auth guards, `setupTestApp`, `loginAs`, `slugify`, `api.ts` `request`) instead of writing near-duplicates.
 - Performance: N+1 queries (a query inside a loop over rows), missing indexes on new filter or join columns, unbounded result sets without a limit.
 
 ## 6. Docs and config

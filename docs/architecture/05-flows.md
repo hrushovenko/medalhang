@@ -11,13 +11,13 @@ sequenceDiagram
     autonumber
     actor U as Runner
     participant W as Web SPA<br/>(LoginPage, auth.tsx)
-    participant A as API<br/>(auth/routes.ts)
-    participant S as AuthService<br/>(auth/service.ts)
+    participant A as API<br/>(auth.controller.ts)
+    participant S as AuthService<br/>(auth.service.ts)
     participant DB as PostgreSQL
 
     U->>W: enters email and password
     W->>A: POST /api/auth/login {email, password}
-    A->>A: parse(loginSchema) (Zod)
+    A->>A: ZodValidationPipe(loginSchema)
     alt invalid JSON / fields
         A-->>W: 400 {error, details}
         W-->>U: errors next to the fields
@@ -45,27 +45,32 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     participant W as Web SPA
-    participant F as Fastify
-    participant H as Hooks<br/>(request-id, auth preHandler)
-    participant R as races/routes.ts
+    participant M as Express middleware<br/>(request-id, cookies, pino)
+    participant G as Guards<br/>(AuthGuard, RolesGuard)
+    participant P as ZodValidationPipe
+    participant R as races.controller.ts
     participant S as RaceService
     participant DB as PostgreSQL
-    participant E as Error handler
+    participant E as AllExceptionsFilter
 
-    W->>F: POST /api/races + Cookie: mh_session=…
-    F->>H: onRequest: req.id = x-request-id or UUID
-    H->>DB: SELECT users JOIN sessions WHERE id = cookie AND expires_at > now()
-    DB-->>H: user or nothing
-    H->>H: request.user = user | null
-    H->>R: handler
-    R->>R: requireRole(req, "admin")
-    alt not logged in / not an admin
-        R-->>E: HttpError 401 / 403
+    W->>M: POST /api/races + Cookie: mh_session=…
+    M->>M: req.id = x-request-id or UUID, parse cookies
+    M->>G: route matched: @UseGuards(AuthGuard, RolesGuard)
+    G->>DB: SELECT users JOIN sessions WHERE id = cookie AND expires_at > now()
+    DB-->>G: user or nothing
+    alt no session / role is not @Roles("admin")
+        G-->>E: HttpError 401 / 403
         E-->>W: 401/403 {error} + x-request-id
     end
-    R->>R: parse(createRaceSchema, body)
+    G->>P: req.user = user
+    P->>P: createRaceSchema.safeParse(body)
+    alt invalid body
+        P-->>E: HttpError 400 + field errors
+        E-->>W: 400 {error, details}
+    end
+    P->>R: create(input, @CurrentUser() user)
     R->>S: create(input, user.id)
-    S->>DB: INSERT races + race_distances
+    S->>DB: INSERT races + race_distances (transaction)
     alt unexpected error (DB down, etc.)
         S-->>E: Error
         E->>E: req.log.error(err) with reqId
@@ -76,7 +81,7 @@ sequenceDiagram
     end
 ```
 
-Note: **the session is checked on every request** with one indexed query. That is the price of being able to revoke a session instantly (see the decision in [04-database.md](04-database.md)).
+Note: **the session is checked on every request to a guarded route** with one indexed query; public routes (the race list) skip it. That is the price of being able to revoke a session instantly (see the decision in [04-database.md](04-database.md)).
 
 ## (Planned) Add a medal with a photo
 

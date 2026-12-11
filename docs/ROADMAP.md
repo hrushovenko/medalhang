@@ -7,6 +7,7 @@
 - ✅ Auth: register, login, logout, me (sessions in httpOnly cookie)
 - ✅ Races: list with filters (text, city, dates, distance range), pagination, detail, admin create
 - ✅ Integration tests, e2e, CI
+- ✅ API on NestJS (Express): modules, DI, guards, pipes ([ADR 0002](decisions/0002-migrate-api-to-nestjs.md))
 
 ## Phase 1: Season planner (week 1–2)
 Goal: a runner adds races to their season and sees it on a timeline.
@@ -36,7 +37,7 @@ Goal: after the race, add a result and a medal photo; public profile.
 - PB = best `finish_time_sec` per distance per user (compute, don't store, then measure if caching is needed)
 
 **API**
-- Photo upload: `@fastify/multipart` → resize with `sharp` → store (local disk in dev, S3/R2 in prod)
+- Photo upload: `FileInterceptor` (Multer, built into `@nestjs/platform-express`) → resize with `sharp` → store (local disk in dev, S3/R2 in prod)
 - Do resizing in a background job (simple Postgres-backed queue or pg-boss): upload returns fast
 - `GET /api/users/:handle`: public profile, medals, PBs, stats
 
@@ -63,8 +64,8 @@ Goal: after the race, add a result and a medal photo; public profile.
 
 ## Engineering backlog (pick up any time)
 - ESLint + Prettier + pre-commit hook
-- Rate limiting on auth endpoints (`@fastify/rate-limit`)
-- Request logging with request id, error tracking (Sentry)
+- Rate limiting on auth endpoints (`@nestjs/throttler`)
+- ✅ Request logging with request id · error tracking (Sentry)
 - Deploy: API + Postgres on Fly.io/Railway/Render, web on Vercel/Netlify or served by the API
 - Accessibility: axe checks inside Playwright (`@axe-core/playwright`)
 - Lighthouse budget in CI

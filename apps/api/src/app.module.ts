@@ -6,6 +6,7 @@ import { DbModule } from "./db/db.module.js";
 import { HealthController } from "./health.controller.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { RacesModule } from "./modules/races/races.module.js";
+import { SeasonModule } from "./modules/season/season.module.js";
 
 export type AppModuleOptions = {
   db: Db;
@@ -40,6 +41,7 @@ export class AppModule {
         DbModule.forRoot(db),
         AuthModule,
         RacesModule,
+        SeasonModule,
       ],
       controllers: [HealthController],
     };

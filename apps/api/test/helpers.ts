@@ -64,7 +64,7 @@ export async function setupTestApp({ logStream }: { logStream?: DestinationStrea
   };
 
   async function reset() {
-    await db.execute(sql`TRUNCATE users, sessions, races, race_distances CASCADE`);
+    await db.execute(sql`TRUNCATE users, sessions, races, race_distances, season_entries CASCADE`);
   }
 
   async function close() {

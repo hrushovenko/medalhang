@@ -14,7 +14,11 @@ export class HttpError extends Error {
 export function parse<T>(schema: ZodType<T, ZodTypeDef, unknown>, data: unknown): T {
   const result = schema.safeParse(data);
   if (!result.success) {
-    throw new HttpError(400, "Validation failed", result.error.flatten().fieldErrors);
+    const { fieldErrors, formErrors } = result.error.flatten();
+    // Errors not tied to one field (from .refine on the whole object) go under `_form`,
+    // so the client still gets a reason instead of an empty details object.
+    const details = formErrors.length ? { ...fieldErrors, _form: formErrors } : fieldErrors;
+    throw new HttpError(400, "Validation failed", details);
   }
   return result.data;
 }

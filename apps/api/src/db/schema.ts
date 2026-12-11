@@ -1,4 +1,7 @@
+import { entryStatusSchema, prioritySchema, visibilitySchema } from "@medalhang/shared";
+import { sql } from "drizzle-orm";
 import {
+  check,
   date,
   index,
   integer,
@@ -6,6 +9,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -63,7 +67,36 @@ export const raceDistances = pgTable(
   (t) => [index("race_distances_race_id_idx").on(t.raceId)],
 );
 
-// Next tables (yours to build, see docs/ROADMAP.md):
-// season_entries (user plans a race: priority A/B/C, target time, visibility)
-// results (finish time, medal photo, PB flag)
-// follows, clubs, club_members
+// Values come from @medalhang/shared, so the DB, the Zod schemas and the types can't drift.
+export const priorityEnum = pgEnum("priority", prioritySchema.options);
+export const entryStatusEnum = pgEnum("entry_status", entryStatusSchema.options);
+export const visibilityEnum = pgEnum("visibility", visibilitySchema.options);
+
+// A runner's plan for one race distance. The race is reached through the distance:
+// storing race_id too would allow a row whose race and distance disagree.
+export const seasonEntries = pgTable(
+  "season_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    raceDistanceId: uuid("race_distance_id")
+      .notNull()
+      .references(() => raceDistances.id, { onDelete: "cascade" }),
+    priority: priorityEnum("priority").notNull(),
+    targetTimeSec: integer("target_time_sec"),
+    status: entryStatusEnum("status").notNull().default("planned"),
+    visibility: visibilityEnum("visibility").notNull().default("private"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // One entry per user per distance. Enforced by the DB, so two concurrent requests
+    // can't both insert (a SELECT-then-INSERT check in code would race).
+    // Its leading column also serves "WHERE user_id = ?" lookups.
+    unique("season_entries_user_distance_uq").on(t.userId, t.raceDistanceId),
+    check("season_entries_target_time_positive", sql`${t.targetTimeSec} > 0`),
+  ],
+);
+
+// Next tables (see docs/ROADMAP.md): results, follows, clubs, club_members

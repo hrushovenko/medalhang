@@ -48,15 +48,15 @@ flowchart TB
     dbm["<b>DbModule</b> (global)<br/>DB token → Drizzle instance"]
     authm["<b>AuthModule</b><br/>AuthController, AuthService,<br/>AuthGuard, RolesGuard"]
     racesm["<b>RacesModule</b><br/>RacesController, RaceService"]
+    seasonm["<b>SeasonModule</b><br/>/api/me/season CRUD"]
     health["HealthController<br/>GET /api/health"]
-    season["SeasonModule<br/>(planned)"]:::planned
     results["ResultsModule<br/>(planned)"]:::planned
 
     server --> create --> app
-    app --> logger & dbm & authm & racesm & health
-    app -.-> season & results
-    racesm -- "imports (guards)" --> authm
-    authm & racesm -. "@Inject(DB)" .-> dbm
+    app --> logger & dbm & authm & racesm & seasonm & health
+    app -.-> results
+    racesm & seasonm -- "imports (guards)" --> authm
+    authm & racesm & seasonm -. "@Inject(DB)" .-> dbm
 
     classDef planned stroke-dasharray: 5 5
 ```
@@ -66,6 +66,7 @@ flowchart TB
 - **Order is fixed by the framework.** Express middleware runs first for every request, unknown routes included (that is why every response carries `x-request-id`). Then Nest runs, for the matched route: guards → pipes → controller → service. So a guest gets 401 and a regular user 403 before their body is even validated.
 - **`AppModule.forRoot({ db, logger })` + `configureApp()`.** The server and the tests build the same application, only with a different database: `DbModule` holds the Drizzle instance under the `DB` token, and services ask for it with `@Inject(DB)`. Before Nest this was `buildApp({ db })` passing `db` by hand; now the DI container does the wiring.
 - **Controller vs service.** Controllers know about HTTP (status codes, cookies, validation pipes); services know about business rules and the DB. Services are plain classes: when a worker or a CLI appears, they call services directly without HTTP, as `seed.ts` already does with `new RaceService(db)`.
+- **Ownership lives in the query.** `SeasonService` scopes every SELECT, UPDATE and DELETE with `WHERE id = ? AND user_id = ?`; zero rows means 404. Another user's entry is "not found", not "forbidden", so ids can't be probed.
 - **Authorization is declared, not called.** `@UseGuards(AuthGuard, RolesGuard)` and `@Roles("admin")` sit on the route, so the protection is visible in the signature. Ownership ("is this my entry?") is still checked in services.
 - **A single exception filter.** Services throw `HttpError(404, ...)` instead of building the response themselves. Unexpected errors become a generic 500 with a `requestId`, so internal details don't leak, but the error is easy to find in the logs.
 - **What will change next:** `@Roles("admin")` should eventually become capability checks (`race:create`, `club:view-athletes`), because coaches will appear whose rights are limited to their own club.

@@ -15,13 +15,15 @@
 
 The source of truth for the schema remains `apps/api/src/db/schema.ts`. The diagram only explains it.
 
-## Today (migration `0000_init`)
+## Today (migrations `0000_init`, `0001_season_entries`)
 
 ```mermaid
 erDiagram
     users ||--o{ sessions : "has"
     users |o--o{ races : "created (created_by)"
     races ||--|{ race_distances : "has distances"
+    users ||--o{ season_entries : "plans"
+    race_distances ||--o{ season_entries : "planned as"
 
     users {
         uuid id PK
@@ -54,6 +56,16 @@ erDiagram
         text label "e.g. Marathon, 10K"
         int distance_m "metres, not km"
     }
+    season_entries {
+        uuid id PK
+        uuid user_id FK "ON DELETE CASCADE"
+        uuid race_distance_id FK "ON DELETE CASCADE"
+        priority priority "A | B | C"
+        int target_time_sec "nullable, CHECK > 0"
+        entry_status status "planned | registered | done | dns"
+        visibility visibility "public | friends | private (default)"
+        timestamptz created_at
+    }
 ```
 
 ### Why this way
@@ -61,6 +73,9 @@ erDiagram
 - **Sessions in the DB, not JWT.** The cookie holds only a random id; logging out is just deleting a row. A JWT needs no DB lookup, but it can't be revoked before it expires. At our scale, one indexed query per user request costs nothing.
 - **`distance_m` as an integer in metres.** Integers compare exactly, while a floating-point `42.195` does not. In the same way, times will be stored in seconds (`finish_time_sec`) and formatted on the client.
 - **`ON DELETE`.** When a user is deleted, their sessions go too (`CASCADE`), but the races they created stay in the catalogue (`SET NULL`).
+- **`season_entries` points at the distance only, not at the race too.** The race is reached through `race_distance_id`. A separate `race_id` column could disagree with the distance's race, and nothing would catch it. One source of truth, one cheap JOIN.
+- **`UNIQUE (user_id, race_distance_id)` instead of a check in code.** "SELECT, then INSERT if absent" races when two requests arrive together; the constraint can't. The API inserts with `ON CONFLICT DO NOTHING` and answers 409 when no row comes back. The constraint's leading column also serves the "my season" lookup by `user_id`.
+- **Enum values live in `@medalhang/shared`.** `pgEnum("priority", prioritySchema.options)` uses the same list as the Zod schema, so the DB, validation and types can't drift.
 - **`date`, not `timestamptz`, for `start_date`.** A race happens "on 12 October in Kyiv", not at a specific UTC instant. Otherwise the date can shift by a day because of the time zone.
 
 ## Target (phases 1–3 of the ROADMAP + vision)
@@ -106,7 +121,7 @@ erDiagram
         int distance_m
     }
     season_entries {
-        uuid id PK "(planned) phase 1: calendar"
+        uuid id PK "phase 1: calendar"
         uuid user_id FK
         uuid race_distance_id FK
         priority priority "A | B | C"

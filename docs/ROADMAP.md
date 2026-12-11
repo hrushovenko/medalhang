@@ -13,13 +13,13 @@
 Goal: a runner adds races to their season and sees it on a timeline.
 
 **DB**
-- `season_entries`: `id, user_id, race_id, race_distance_id, priority (A|B|C), target_time_sec, status (planned|registered|done|dns), visibility (public|friends|private), created_at`
-- Unique: one entry per user per race distance
+- ✅ `season_entries`: `id, user_id, race_distance_id, priority (A|B|C), target_time_sec, status (planned|registered|done|dns), visibility (public|friends|private, default private), created_at` (no `race_id`: the race comes through the distance, see [04-database](architecture/04-database.md))
+- ✅ Unique: one entry per user per race distance (DB constraint)
 
 **API**
-- `GET /api/me/season?year=2027`
-- `POST /api/me/season` · `PATCH /api/me/season/:id` · `DELETE /api/me/season/:id`
-- Only the owner can change an entry (test it: 403 for someone else)
+- ✅ `GET /api/me/season?year=2027`
+- ✅ `POST /api/me/season` · `PATCH /api/me/season/:id` · `DELETE /api/me/season/:id`
+- ✅ Only the owner can see or change an entry: someone else's entry is a 404 (not 403, so ids can't be probed), tested
 
 **Web**
 - "Add to my season" on the race page (choose distance, priority, target time)

@@ -84,6 +84,59 @@ export type Paginated<T> = {
   limit: number;
 };
 
+// ---------- Season ----------
+// The enum values are defined once here; the DB enums in apps/api use the same lists.
+
+export const prioritySchema = z.enum(["A", "B", "C"]);
+export type Priority = z.infer<typeof prioritySchema>;
+
+export const entryStatusSchema = z.enum(["planned", "registered", "done", "dns"]);
+export type EntryStatus = z.infer<typeof entryStatusSchema>;
+
+export const visibilitySchema = z.enum(["public", "friends", "private"]);
+export type Visibility = z.infer<typeof visibilitySchema>;
+
+// Seconds; 48 h covers multi-day ultras.
+const targetTimeSec = z.number().int().positive().max(48 * 60 * 60);
+
+export const createSeasonEntrySchema = z.object({
+  raceDistanceId: z.string().uuid(),
+  priority: prioritySchema,
+  targetTimeSec: targetTimeSec.optional(),
+  status: entryStatusSchema.default("planned"),
+  // Private by default: sharing is the user's choice.
+  visibility: visibilitySchema.default("private"),
+});
+export type CreateSeasonEntryInput = z.infer<typeof createSeasonEntrySchema>;
+
+// The distance can't be changed: delete the entry and add another one.
+// targetTimeSec: null clears the target.
+export const updateSeasonEntrySchema = z
+  .object({
+    priority: prioritySchema.optional(),
+    targetTimeSec: targetTimeSec.nullable().optional(),
+    status: entryStatusSchema.optional(),
+    visibility: visibilitySchema.optional(),
+  })
+  .refine((o) => Object.values(o).some((v) => v !== undefined), "Nothing to update");
+export type UpdateSeasonEntryInput = z.infer<typeof updateSeasonEntrySchema>;
+
+export const seasonQuerySchema = z.object({
+  // Calendar year of the race date; all entries when omitted.
+  year: z.coerce.number().int().min(2000).max(2100).optional(),
+});
+export type SeasonQuery = z.infer<typeof seasonQuerySchema>;
+
+export type SeasonEntry = {
+  id: string;
+  priority: Priority;
+  targetTimeSec: number | null;
+  status: EntryStatus;
+  visibility: Visibility;
+  race: Pick<Race, "id" | "slug" | "name" | "city" | "startDate">;
+  distance: RaceDistance;
+};
+
 export type ApiError = {
   error: string;
   details?: unknown;

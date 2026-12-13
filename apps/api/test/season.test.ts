@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import type { CreateRaceInput, Race, SeasonEntry } from "@medalhang/shared";
+import { seasonEntries, users } from "../src/db/schema.js";
 import { loginAs, setupTestApp } from "./helpers.js";
 
 const ctx = await setupTestApp();
@@ -110,6 +111,44 @@ describe("POST /api/me/season", () => {
     expect((await addEntry(alice.cookie, payload)).statusCode).toBe(201);
     expect((await addEntry(alice.cookie, payload)).statusCode).toBe(409);
     expect((await addEntry(bob.cookie, payload)).statusCode).toBe(201);
+  });
+
+  it("allows one distance per race: another distance of the same race is a 409", async () => {
+    const tenK = { raceDistanceId: distanceId(springRace, "10K"), priority: "B" };
+    expect((await addEntry(alice.cookie, tenK)).statusCode).toBe(201);
+
+    const half = await addEntry(alice.cookie, { raceDistanceId: distanceId(springRace, "Half marathon"), priority: "A" });
+    expect(half.statusCode).toBe(409);
+    expect(half.json().error).toBe("This race is already in your season: you can run one distance per race");
+
+    // Another race is fine, and the rejected entry was not stored.
+    const other = await addEntry(alice.cookie, { raceDistanceId: distanceId(autumnRace, "Marathon"), priority: "A" });
+    expect(other.statusCode).toBe(201);
+    const labels = (await listSeason(alice.cookie)).json().map((e: SeasonEntry) => `${e.race.name} ${e.distance.label}`);
+    expect(labels).toEqual([`${springRace.name} 10K`, `${autumnRace.name} Marathon`]);
+  });
+
+  it("refuses a second distance of one race even when both requests arrive at once", async () => {
+    const [a, b] = await Promise.all([
+      addEntry(alice.cookie, { raceDistanceId: distanceId(springRace, "10K"), priority: "B" }),
+      addEntry(alice.cookie, { raceDistanceId: distanceId(springRace, "Half marathon"), priority: "A" }),
+    ]);
+    expect([a.statusCode, b.statusCode].sort()).toEqual([201, 409]);
+    expect((await listSeason(alice.cookie)).json()).toHaveLength(1);
+  });
+
+  it("the database refuses a race_id that doesn't match the distance's race", async () => {
+    const [user] = await ctx.db.select({ id: users.id }).from(users).limit(1);
+    const insert = ctx.db.insert(seasonEntries).values({
+      userId: user!.id,
+      raceId: autumnRace.id, // the distance below belongs to the spring race
+      raceDistanceId: distanceId(springRace, "10K"),
+      priority: "B",
+    });
+    // Drizzle wraps the Postgres error; the cause names the constraint that refused it.
+    await expect(insert).rejects.toMatchObject({
+      cause: { code: "23503", constraint: "season_entries_distance_race_fk" }, // foreign_key_violation
+    });
   });
 });
 

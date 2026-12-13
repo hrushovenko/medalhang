@@ -108,6 +108,8 @@ export const createSeasonEntrySchema = z.object({
   visibility: visibilitySchema.default("private"),
 });
 export type CreateSeasonEntryInput = z.infer<typeof createSeasonEntrySchema>;
+// What a client sends: fields with a default (status, visibility) may be left out.
+export type CreateSeasonEntryRequest = z.input<typeof createSeasonEntrySchema>;
 
 // The distance can't be changed: delete the entry and add another one.
 // targetTimeSec: null clears the target.

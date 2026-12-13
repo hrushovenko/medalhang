@@ -13,8 +13,8 @@
 Goal: a runner adds races to their season and sees it on a timeline.
 
 **DB**
-- ✅ `season_entries`: `id, user_id, race_distance_id, priority (A|B|C), target_time_sec, status (planned|registered|done|dns), visibility (public|friends|private, default private), created_at` (no `race_id`: the race comes through the distance, see [04-database](architecture/04-database.md))
-- ✅ Unique: one entry per user per race distance (DB constraint)
+- ✅ `season_entries`: `id, user_id, race_id, race_distance_id, priority (A|B|C), target_time_sec, status (planned|registered|done|dns), visibility (public|friends|private, default private), created_at` (`race_id` and `race_distance_id` form one composite foreign key, so they can't disagree, see [04-database](architecture/04-database.md))
+- ✅ Unique: one distance per race per user (DB constraint)
 
 **API**
 - ✅ `GET /api/me/season?year=2027`
@@ -22,8 +22,9 @@ Goal: a runner adds races to their season and sees it on a timeline.
 - ✅ Only the owner can see or change an entry: someone else's entry is a 404 (not 403, so ids can't be probed), tested
 
 **Web**
-- "Add to my season" on the race page (choose distance, priority, target time)
-- `/season`: timeline by months, A races highlighted
+- ✅ "Add to my season" on the race page (choose distance, priority, target time)
+- ✅ `/season`: timeline by months (year in the URL), A races highlighted; change an entry (priority, status, target time) or remove it; "+ Add a race" opens the race list for that year
+- ✅ The race list and the race page mark races already in the season and the distance chosen
 - Warnings: "two A races less than 4 weeks apart", "marathon after marathon in 3 weeks"
 - Target pace calculator: target time → pace per km + splits (pure function, unit-tested)
 

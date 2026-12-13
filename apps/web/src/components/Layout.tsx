@@ -24,6 +24,11 @@ export function Layout() {
                   Races
                 </NavLink>
               </li>
+              {me && (
+                <li>
+                  <NavLink to="/season">My season</NavLink>
+                </li>
+              )}
               {me?.role === "admin" && (
                 <li>
                   <NavLink to="/races/new">Add race</NavLink>

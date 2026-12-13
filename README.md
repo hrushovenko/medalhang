@@ -59,7 +59,9 @@ apps/
     src/
       api.ts              # typed fetch client
       auth.tsx            # useMe / useLogin / useRegister / useLogout
-      pages/              # Races, RaceDetail, Login, Register, NewRace
+      season.ts           # useSeason / useAddToSeason / useUpdateSeasonEntry / useDeleteSeasonEntry
+      season-labels.ts    # display labels for priorities and statuses
+      pages/              # Races, RaceDetail (+ Add to my season), Season, Login, Register, NewRace
     e2e/                  # Playwright specs
 packages/
   shared/                 # Zod schemas + types (single source of truth)

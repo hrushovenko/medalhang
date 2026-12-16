@@ -56,6 +56,17 @@ Goal: after the race, add a result and a medal photo; public profile.
 - Visibility enforced in queries, with tests for every level
 - Coach view: season of all athletes in the club
 
+### User-created events
+Goal: any user can create their own event next to the official races and see who is joining.
+Examples: a New Year run on January 1 in several cities, an offline group training, a self-organized 10 km run in Irpin.
+- Create an event: title, date and time, place, distance (optional), description
+- Invite people or let anyone join; everyone sees the list of participants
+- Shown next to official races (race list, season, feed)
+- To think about later (not decided yet):
+  - Visibility: everyone, friends only, or club only?
+  - Offline only, or online/virtual runs too?
+  - One event in several cities, or one event per city?
+
 ## Phase 4: Data and AI (week 7+)
 - Scrapers for race organizer sites (cron), dedupe races from several sources
 - LLM extraction: race page HTML → JSON (date, distances, price) validated by a Zod schema

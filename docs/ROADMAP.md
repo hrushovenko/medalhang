@@ -42,8 +42,10 @@ Goal: after the race, add a result and a medal photo; public profile.
 - `GET /api/users/:handle`: public profile, medals, PBs, stats
 
 **Web**
-- Medal wall: grid of medals, PBs per distance, year stats, map of cities
+- Medal wall: grid of medals, PBs per distance, year stats
+- Race map: countries and cities where the user has finished races (from results + race location), with counts per country; shown on the profile
 - Share image: `GET /api/users/:handle/og.png` generated on the server (satori or @vercel/og)
+- Instagram card: a story-sized image (1080×1920) for one result: medal photo, race, distance, finish time, PB badge, MedalHang logo and profile link (so every share also advertises the app). Same server-side generator as the share image; "Share to Instagram" button on the result
 
 **A/B test:** two share-image designs. Assign variant per user (deterministic hash of user id), log `share_image_viewed` / `share_clicked` events into an `events` table, compare share rate. Write up the result in the README.
 

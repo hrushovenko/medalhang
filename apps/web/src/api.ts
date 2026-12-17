@@ -1,11 +1,14 @@
 import type {
   ApiError,
   CreateRaceInput,
+  CreateSeasonEntryRequest,
   LoginInput,
   Paginated,
   PublicUser,
   Race,
   RegisterInput,
+  SeasonEntry,
+  UpdateSeasonEntryInput,
 } from "@medalhang/shared";
 
 export class ApiRequestError extends Error {
@@ -42,6 +45,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const post = <T>(path: string, data?: unknown) =>
   request<T>(path, { method: "POST", body: data ? JSON.stringify(data) : undefined });
 
+const patch = <T>(path: string, data: unknown) =>
+  request<T>(path, { method: "PATCH", body: JSON.stringify(data) });
+
 export const api = {
   me: () => request<PublicUser>("/api/auth/me"),
   login: (input: LoginInput) => post<PublicUser>("/api/auth/login", input),
@@ -51,4 +57,12 @@ export const api = {
   races: (params: URLSearchParams) => request<Paginated<Race>>(`/api/races?${params}`),
   race: (slug: string) => request<Race>(`/api/races/${encodeURIComponent(slug)}`),
   createRace: (input: CreateRaceInput) => post<Race>("/api/races", input),
+
+  season: (year?: number) =>
+    request<SeasonEntry[]>(year === undefined ? "/api/me/season" : `/api/me/season?year=${year}`),
+  addSeasonEntry: (input: CreateSeasonEntryRequest) => post<SeasonEntry>("/api/me/season", input),
+  updateSeasonEntry: (id: string, input: UpdateSeasonEntryInput) =>
+    patch<SeasonEntry>(`/api/me/season/${encodeURIComponent(id)}`, input),
+  deleteSeasonEntry: (id: string) =>
+    request<void>(`/api/me/season/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };

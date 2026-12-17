@@ -9,6 +9,7 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { RaceDetailPage } from "./pages/RaceDetailPage";
 import { RacesPage } from "./pages/RacesPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { SeasonPage } from "./pages/SeasonPage";
 import "./styles.css";
 
 const queryClient = new QueryClient({
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
       { path: "/races/:slug", element: <RaceDetailPage /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/register", element: <RegisterPage /> },
+      { path: "/season", element: <SeasonPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

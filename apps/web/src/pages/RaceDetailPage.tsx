@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiRequestError } from "../api";
+import { AddToSeason } from "../components/AddToSeason";
 import { ErrorCode } from "../components/FieldError";
 import { formatDate, formatKm } from "../format";
 
@@ -56,7 +57,7 @@ export function RaceDetailPage() {
         </p>
       )}
 
-      {/* TODO (you): "Add to my season" button → season_entries. See docs/ROADMAP.md */}
+      <AddToSeason race={race} />
     </article>
   );
 }

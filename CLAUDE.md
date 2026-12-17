@@ -14,7 +14,7 @@ MedalHang: runners find races, plan a season (A/B/C priorities, target times) an
 - Auth: `@UseGuards(AuthGuard)` + `@CurrentUser() user`; admin-only: `@UseGuards(AuthGuard, RolesGuard)` + `@Roles("admin")` (`modules/auth/auth.guard.ts`; the module imports `AuthModule`). Ownership checks in services.
 - DB changes: edit `apps/api/src/db/schema.ts` → `pnpm db:generate` → commit the SQL migration.
 - Every new endpoint gets integration tests in `apps/api/test` (happy path, 400, 401/403, 404).
-- Web: server state via TanStack Query, filters in URL search params, accessible forms (labels, `role="alert"` for errors).
+- Web: server state via TanStack Query, filters in URL search params, accessible forms (labels, `role="alert"` for errors). Queries holding the logged-in user's own data go under `MY_KEY` (`src/auth.tsx`), which login, register and logout drop from the cache.
 - Colors only via CSS variables in `apps/web/src/styles.css`; every color needs a value in both the light `:root` and `:root[data-theme="dark"]` blocks.
 - Docs are in English. Architecture diagrams (Mermaid, C4) live in `docs/architecture/`, decisions as ADRs in `docs/decisions/`. A PR that changes the architecture (new module, table, external service) updates the matching diagram; a significant decision gets a new numbered ADR (never edit an accepted one, supersede it).
 - After changing code, run the `verify` skill (`.claude/skills/verify`) before calling the work done or committing: review (by the independent read-only `reviewer` subagent for API, DB, auth or large changes), test-integrity check, typecheck and tests. A Stop hook in `.claude/settings.json` enforces it. A failing test is evidence about the code: change a test only with a stated reason.

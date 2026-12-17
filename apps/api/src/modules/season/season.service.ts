@@ -64,26 +64,30 @@ export class SeasonService {
 
   async create(userId: string, input: CreateSeasonEntryInput): Promise<SeasonEntry> {
     const [distance] = await this.db
-      .select({ id: raceDistances.id })
+      .select({ raceId: raceDistances.raceId })
       .from(raceDistances)
       .where(eq(raceDistances.id, input.raceDistanceId))
       .limit(1);
     if (!distance) throw new HttpError(404, "Race distance not found");
 
-    // The unique constraint decides, atomically: no row back means it was already there.
+    // One distance per race. The unique (user_id, race_id) constraint decides, atomically:
+    // no row back means this race (at this or another distance) is already in the season.
     const [created] = await this.db
       .insert(seasonEntries)
       .values({
         userId,
+        raceId: distance.raceId,
         raceDistanceId: input.raceDistanceId,
         priority: input.priority,
         targetTimeSec: input.targetTimeSec,
         status: input.status,
         visibility: input.visibility,
       })
-      .onConflictDoNothing({ target: [seasonEntries.userId, seasonEntries.raceDistanceId] })
+      .onConflictDoNothing({ target: [seasonEntries.userId, seasonEntries.raceId] })
       .returning({ id: seasonEntries.id });
-    if (!created) throw new HttpError(409, "This distance is already in your season");
+    if (!created) {
+      throw new HttpError(409, "This race is already in your season: you can run one distance per race");
+    }
 
     return this.getOwn(userId, created.id);
   }

@@ -15,6 +15,13 @@
       "when": 1797005051645,
       "tag": "0001_season_entries",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797176979539,
+      "tag": "0002_one_distance_per_race",
+      "breakpoints": true
     }
   ]
 }

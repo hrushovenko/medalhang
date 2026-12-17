@@ -11,6 +11,7 @@
   --input-bg: #ffffff;
   --chip-bg: #fbf3dc;
   --chip-border: #efdca5;
+  --on-accent: #1c1b19; /* text on var(--accent), e.g. the A-race badge: 5.3:1 */
   --radius: 12px;
   color-scheme: light;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -34,6 +35,7 @@
   --input-bg: #15130f;
   --chip-bg: #3a2f12;
   --chip-border: #5c4a1c;
+  --on-accent: #15130f; /* 9.4:1 on the dark-theme gold */
   color-scheme: dark;
 }
 
@@ -210,6 +212,10 @@ label {
 .race-card p {
   margin: 0 0 0.75rem;
 }
+/* A race already in the user's season: the same gold frame as on the race page. */
+.race-card--planned {
+  border: 2px solid var(--accent);
+}
 
 .chips {
   list-style: none;
@@ -225,6 +231,18 @@ label {
   border-radius: 999px;
   padding: 0.15rem 0.7rem;
   font-size: 0.9rem;
+}
+.chip__km {
+  color: var(--muted);
+}
+.chip--planned {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.chip--planned .chip__km {
+  color: inherit; /* --muted on gold would fail contrast */
 }
 
 .form {
@@ -250,6 +268,147 @@ fieldset {
 .form-error {
   color: var(--danger);
   margin: 0;
+}
+
+/* Season */
+.season-add {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1rem;
+}
+.season-add h2,
+.season-add p {
+  margin: 0;
+}
+.time-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.season-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.year-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Distance picker on the race page: one card per distance. */
+.distance-options {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.distance-option {
+  display: flex;
+  flex-direction: row; /* the generic label rule stacks its children */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.distance-option input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.distance-option:hover,
+.distance-option:has(input:checked) {
+  border-color: var(--accent);
+}
+.distance-option:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Another distance of a race already in the season: one distance per race. */
+.distance-option--locked,
+.distance-option--locked:hover {
+  color: var(--muted);
+  border-color: var(--border);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.distance-option__name {
+  font-weight: 600;
+}
+/* Already in the season: framed in gold like a medal, not pickable again. */
+.distance-option--planned {
+  border: 2px solid var(--accent);
+  background: var(--chip-bg);
+  cursor: default;
+}
+.distance-option__planned {
+  flex-basis: 100%;
+  padding-left: 1.6rem; /* line up under the name, past the radio */
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.planned-badge {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.season-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.season-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-left: 4px solid var(--border);
+}
+/* A races are the ones the season is built around: make them stand out. */
+.season-entry--a {
+  border-left-color: var(--accent);
+}
+.season-entry h3 {
+  margin: 0.15rem 0;
+}
+.season-entry p {
+  margin: 0;
+}
+.season-entry__controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.season-entry__controls select {
+  width: auto;
+}
+.priority-badge {
+  display: inline-block;
+  min-width: 1.75rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 0.85rem;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+}
+.priority-badge--a {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 @media (max-width: 640px) {

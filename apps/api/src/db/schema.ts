@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
   check,
   date,
+  foreignKey,
   index,
   integer,
   pgEnum,
@@ -64,7 +65,12 @@ export const raceDistances = pgTable(
     label: text("label").notNull(),
     distanceM: integer("distance_m").notNull(),
   },
-  (t) => [index("race_distances_race_id_idx").on(t.raceId)],
+  (t) => [
+    index("race_distances_race_id_idx").on(t.raceId),
+    // id alone is unique already; the pair is the target of season_entries' composite
+    // foreign key, which Postgres only allows on a unique (or primary key) column set.
+    unique("race_distances_id_race_uq").on(t.id, t.raceId),
+  ],
 );
 
 // Values come from @medalhang/shared, so the DB, the Zod schemas and the types can't drift.
@@ -81,9 +87,11 @@ export const seasonEntries = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    raceDistanceId: uuid("race_distance_id")
-      .notNull()
-      .references(() => raceDistances.id, { onDelete: "cascade" }),
+    // Both columns, tied together by the composite foreign key below: race_id is needed
+    // for the one-race-one-distance rule, and the key makes it impossible for it to point
+    // at a different race than the distance does.
+    raceId: uuid("race_id").notNull(),
+    raceDistanceId: uuid("race_distance_id").notNull(),
     priority: priorityEnum("priority").notNull(),
     targetTimeSec: integer("target_time_sec"),
     status: entryStatusEnum("status").notNull().default("planned"),
@@ -91,10 +99,16 @@ export const seasonEntries = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    // One entry per user per distance. Enforced by the DB, so two concurrent requests
-    // can't both insert (a SELECT-then-INSERT check in code would race).
-    // Its leading column also serves "WHERE user_id = ?" lookups.
-    unique("season_entries_user_distance_uq").on(t.userId, t.raceDistanceId),
+    foreignKey({
+      name: "season_entries_distance_race_fk",
+      columns: [t.raceDistanceId, t.raceId],
+      foreignColumns: [raceDistances.id, raceDistances.raceId],
+    }).onDelete("cascade"),
+    // A runner enters a race at one distance only: one entry per user per race.
+    // Enforced by the DB, so two concurrent requests can't both insert (a
+    // SELECT-then-INSERT check in code would race). Its leading column also serves
+    // "WHERE user_id = ?" lookups.
+    unique("season_entries_user_race_uq").on(t.userId, t.raceId),
     check("season_entries_target_time_positive", sql`${t.targetTimeSec} > 0`),
   ],
 );

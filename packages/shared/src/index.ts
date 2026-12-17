@@ -47,6 +47,22 @@ export const createRaceSchema = z.object({
 });
 export type CreateRaceInput = z.infer<typeof createRaceSchema>;
 
+// PUT /api/races/:id replaces the whole race: a field left out (website, description)
+// is cleared. A distance with an id is updated in place, so season entries stay attached
+// to it; one without an id is added; an existing one missing from the list is removed
+// (refused with a 409 while it is in someone's season).
+export const updateRaceSchema = createRaceSchema.extend({
+  distances: z
+    .array(raceDistanceInputSchema.extend({ id: z.string().uuid().optional() }))
+    .min(1)
+    .max(10)
+    .refine((list) => {
+      const ids = list.flatMap((d) => (d.id ? [d.id] : []));
+      return new Set(ids).size === ids.length;
+    }, "A distance is listed twice"),
+});
+export type UpdateRaceInput = z.infer<typeof updateRaceSchema>;
+
 export const raceQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   city: z.string().trim().max(80).optional(),
@@ -74,6 +90,8 @@ export type Race = {
   startDate: string;
   website: string | null;
   description: string | null;
+  // Who added it: they may edit it (and admins may edit any race). Null once that user is gone.
+  createdBy: string | null;
   distances: RaceDistance[];
 };
 

@@ -1,12 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiRequestError } from "../api";
+import { useMe } from "../auth";
 import { AddToSeason } from "../components/AddToSeason";
 import { ErrorCode } from "../components/FieldError";
+import { canEditRace } from "../components/RaceForm";
 import { formatDate, formatKm } from "../format";
 
 export function RaceDetailPage() {
   const { slug = "" } = useParams();
+  const { data: me } = useMe();
   const { data: race, error, isPending } = useQuery({
     queryKey: ["race", slug],
     queryFn: () => api.race(slug),
@@ -33,7 +36,14 @@ export function RaceDetailPage() {
   return (
     <article>
       <Link to="/">← All races</Link>
-      <h1>{race.name}</h1>
+      <div className="race-title">
+        <h1>{race.name}</h1>
+        {canEditRace(me, race) && (
+          <Link className="btn btn--ghost" to={`/races/${race.slug}/edit`}>
+            Edit race
+          </Link>
+        )}
+      </div>
       <p className="muted">
         <time dateTime={race.startDate}>{formatDate(race.startDate)}</time> · {race.city},{" "}
         {race.country}

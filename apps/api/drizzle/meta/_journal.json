@@ -22,6 +22,13 @@
       "when": 1797176979539,
       "tag": "0002_one_distance_per_race",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797177693882,
+      "tag": "0003_keep_planned_distances",
+      "breakpoints": true
     }
   ]
 }

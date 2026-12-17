@@ -55,12 +55,12 @@ sequenceDiagram
 
     W->>M: POST /api/races + Cookie: mh_session=…
     M->>M: req.id = x-request-id or UUID, parse cookies
-    M->>G: route matched: @UseGuards(AuthGuard, RolesGuard)
+    M->>G: route matched: @UseGuards(AuthGuard)
     G->>DB: SELECT users JOIN sessions WHERE id = cookie AND expires_at > now()
     DB-->>G: user or nothing
-    alt no session / role is not @Roles("admin")
-        G-->>E: HttpError 401 / 403
-        E-->>W: 401/403 {error} + x-request-id
+    alt no session
+        G-->>E: HttpError 401
+        E-->>W: 401 {error} + x-request-id
     end
     G->>P: req.user = user
     P->>P: createRaceSchema.safeParse(body)

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from "@nestjs/common";
 import { z } from "zod";
 import {
   type CreateRaceInput,
@@ -8,12 +8,15 @@ import {
   type Race,
   type RaceQuery,
   raceQuerySchema,
+  type UpdateRaceInput,
+  updateRaceSchema,
 } from "@medalhang/shared";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe.js";
-import { AuthGuard, CurrentUser, Roles, RolesGuard } from "../auth/auth.guard.js";
+import { AuthGuard, CurrentUser } from "../auth/auth.guard.js";
 import { RaceService } from "./races.service.js";
 
 const slugParams = z.object({ slug: z.string().min(1) });
+const idParams = z.object({ id: z.string().uuid() });
 
 @Controller("races")
 export class RacesController {
@@ -29,15 +32,26 @@ export class RacesController {
     return this.races.getBySlug(slug);
   }
 
-  // For now only admins add races. Later: scrapers + "suggest a race" for users.
-  // Guards run before pipes: a guest gets 401 and a user 403 before the body is validated.
+  // Until races are imported from other sites, runners add the ones they need by hand:
+  // any logged-in user may add a race. Guards run before pipes: a guest gets 401 before
+  // the body is validated.
   @Post()
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles("admin")
+  @UseGuards(AuthGuard)
   create(
     @Body(new ZodValidationPipe(createRaceSchema)) input: CreateRaceInput,
     @CurrentUser() user: PublicUser,
   ): Promise<Race> {
     return this.races.create(input, user.id);
+  }
+
+  // Whoever added the race may edit it; admins may edit any race (checked in the service).
+  @Put(":id")
+  @UseGuards(AuthGuard)
+  update(
+    @Param(new ZodValidationPipe(idParams)) { id }: { id: string },
+    @Body(new ZodValidationPipe(updateRaceSchema)) input: UpdateRaceInput,
+    @CurrentUser() user: PublicUser,
+  ): Promise<Race> {
+    return this.races.update(id, input, user);
   }
 }

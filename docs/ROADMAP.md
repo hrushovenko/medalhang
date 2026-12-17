@@ -43,8 +43,10 @@ Goal: after the race, add a result and a medal photo; public profile.
 - `GET /api/users/:handle`: public profile, medals, PBs, stats
 
 **Web**
-- Medal wall: grid of medals, PBs per distance, year stats, map of cities
+- Medal wall: grid of medals, PBs per distance, year stats
+- Race map: countries and cities where the user has finished races (from results + race location), with counts per country; shown on the profile
 - Share image: `GET /api/users/:handle/og.png` generated on the server (satori or @vercel/og)
+- Instagram card: a story-sized image (1080×1920) for one result: medal photo, race, distance, finish time, PB badge, MedalHang logo and profile link (so every share also advertises the app). Same server-side generator as the share image; "Share to Instagram" button on the result
 
 **A/B test:** two share-image designs. Assign variant per user (deterministic hash of user id), log `share_image_viewed` / `share_clicked` events into an `events` table, compare share rate. Write up the result in the README.
 
@@ -56,6 +58,17 @@ Goal: after the race, add a result and a medal photo; public profile.
 - Feed: friend planned a race, got a medal, set a PB. Start with fan-out on read, measure, write down the trade-off vs fan-out on write
 - Visibility enforced in queries, with tests for every level
 - Coach view: season of all athletes in the club
+
+### User-created events
+Goal: any user can create their own event next to the official races and see who is joining.
+Examples: a New Year run on January 1 in several cities, an offline group training, a self-organized 10 km run in Irpin.
+- Create an event: title, date and time, place, distance (optional), description
+- Invite people or let anyone join; everyone sees the list of participants
+- Shown next to official races (race list, season, feed)
+- To think about later (not decided yet):
+  - Visibility: everyone, friends only, or club only?
+  - Offline only, or online/virtual runs too?
+  - One event in several cities, or one event per city?
 
 ## Phase 4: Data and AI (week 7+)
 - Scrapers for race organizer sites (cron), dedupe races from several sources

@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { fileURLToPath } from "node:url";
 import { createDb } from "./client.js";
-import { races, users } from "./schema.js";
+import { races, seasonEntries, users } from "./schema.js";
 import { RaceService } from "../modules/races/races.service.js";
 
 export const ADMIN_EMAIL = "admin@medalhang.local";
@@ -89,10 +89,26 @@ export async function runSeed(databaseUrl: string) {
         await raceService.create({ ...race, country: "UA" }, admin!.id);
         continue;
       }
-      // Clean up duplicates left by older versions of this seed (distances cascade).
+      // Clean up duplicates left by older versions of this seed (their distances cascade).
+      // A duplicate that a runner has in their season stays: the season entry's foreign
+      // key is ON DELETE RESTRICT, and nobody's plan should vanish because of a re-seed.
       if (duplicates.length) {
-        await db.delete(races).where(inArray(races.id, duplicates.map((r) => r.id)));
-        console.log(`Removed ${duplicates.length} duplicate(s) of "${race.name}"`);
+        const planned = new Set(
+          (
+            await db
+              .selectDistinct({ raceId: seasonEntries.raceId })
+              .from(seasonEntries)
+              .where(inArray(seasonEntries.raceId, duplicates.map((r) => r.id)))
+          ).map((e) => e.raceId),
+        );
+        const removable = duplicates.filter((r) => !planned.has(r.id));
+        if (removable.length) {
+          await db.delete(races).where(inArray(races.id, removable.map((r) => r.id)));
+          console.log(`Removed ${removable.length} duplicate(s) of "${race.name}"`);
+        }
+        if (planned.size) {
+          console.log(`Kept ${planned.size} duplicate(s) of "${race.name}": in runners' seasons`);
+        }
       }
       // Keep demo races upcoming: move the date forward on every seed.
       // The slug keeps its original year; it is only an identifier.

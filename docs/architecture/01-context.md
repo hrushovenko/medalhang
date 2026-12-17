@@ -8,16 +8,16 @@
 
 ```mermaid
 flowchart TB
-    runner["👟 Runner<br/><i>Finds races, signs up, logs in</i>"]
-    admin["🛠️ Admin<br/><i>Adds races to the catalogue</i>"]
+    runner["👟 Runner<br/><i>Finds and adds races, plans a season</i>"]
+    admin["🛠️ Admin<br/><i>Fixes any race in the catalogue</i>"]
 
-    mh["<b>MedalHang</b><br/>Race catalogue, accounts"]
+    mh["<b>MedalHang</b><br/>Race catalogue, season plans, accounts"]
 
-    runner -- "Browses races,<br/>signs up, logs in" --> mh
-    admin -- "Creates races" --> mh
+    runner -- "Browses, adds and edits races,<br/>plans a season" --> mh
+    admin -- "Edits any race" --> mh
 ```
 
-Today the system is fully self-contained: no external services, just the user's browser and our server.
+Today the system is fully self-contained: no external services, just the user's browser and our server. Until races are imported from other sites, runners add the races they need by hand; whoever added a race may edit it.
 
 ## Target (product vision)
 

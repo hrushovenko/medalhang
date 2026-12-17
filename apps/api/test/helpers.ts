@@ -85,12 +85,15 @@ export async function loginAs(
 ) {
   const email = `${role}-${Math.random().toString(36).slice(2)}@test.dev`;
   const password = "password123";
-  await db.insert(users).values({
-    email,
-    passwordHash: await bcrypt.hash(password, 4),
-    displayName: role,
-    role,
-  });
+  const [user] = await db
+    .insert(users)
+    .values({
+      email,
+      passwordHash: await bcrypt.hash(password, 4),
+      displayName: role,
+      role,
+    })
+    .returning({ id: users.id });
   const res = await app.inject({
     method: "POST",
     url: "/api/auth/login",
@@ -98,5 +101,5 @@ export async function loginAs(
   });
   const cookie = res.cookies.find((c) => c.name === "mh_session");
   if (!cookie) throw new Error("Login failed in test helper");
-  return { cookie: `mh_session=${cookie.value}` };
+  return { cookie: `mh_session=${cookie.value}`, userId: user!.id };
 }

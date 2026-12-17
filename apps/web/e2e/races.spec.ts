@@ -30,8 +30,8 @@ test("user signs up and sees their name in the header", async ({ page }) => {
 
   await expect(page).toHaveURL("/");
   await expect(page.getByText("E2E Runner")).toBeVisible();
-  // Regular users cannot add races
-  await expect(page.getByRole("link", { name: "Add race" })).toHaveCount(0);
+  // Until races are imported, every logged-in runner can add races (was admin-only).
+  await expect(page.getByRole("link", { name: "Add race" })).toBeVisible();
 });
 
 test("theme toggle switches to dark mode and remembers it", async ({ page }) => {
@@ -255,4 +255,71 @@ test("a race added in another tab gets marked after the 409", async ({ page, con
   await expect(otherSeason.getByRole("radio", { name: /^Marathon \(42\.2 km\)/ })).toBeChecked();
   await expect(otherSeason.getByText("✓ In your season")).toBeVisible();
   await expect(otherSeason.getByText("You're running Marathon in this race.")).toBeVisible();
+});
+
+test("a runner adds a race, edits it, and can't remove a distance that is planned", async ({ page }) => {
+  const name = `E2E Edit ${Date.now()}`;
+  await page.goto("/register");
+  await page.getByLabel("Name").fill("Race Owner");
+  await page.getByLabel("Email").fill(`e2e-owner-${Date.now()}@test.dev`);
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: "Sign up" }).click();
+
+  // Any logged-in runner can add a race.
+  await page.getByRole("link", { name: "Add race" }).click();
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("City").fill("Dnipro");
+  await page.getByLabel("Date").fill("2031-05-01");
+  await page.getByRole("button", { name: "+ Add distance" }).click();
+  await page.getByLabel("Label").nth(1).fill("Half");
+  await page.getByLabel("Km").nth(1).fill("21.1");
+  await page.getByRole("button", { name: "Save race" }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  const raceUrl = page.url();
+
+  // Plan the 10K, so it can't be removed any more.
+  const season = page.getByRole("region", { name: "My season" });
+  await season.getByRole("radio", { name: "10K (10 km)" }).check();
+  await season.getByRole("button", { name: "Add to season" }).click();
+  await expect(season.getByText("✓ In your season")).toBeVisible();
+
+  await page.getByRole("link", { name: "Edit race" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `Edit ${name}` })).toBeVisible();
+  await page.getByLabel("Name").fill(`${name} changed`);
+  await page.getByRole("button", { name: "Remove distance 10K" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "10K is in 1 runner's season, so it can't be removed. You can rename it or change its length.",
+  );
+
+  // Nothing was saved. Start over and change what may change.
+  await page.reload();
+  await expect(page.getByLabel("Name")).toHaveValue(name);
+  await page.getByLabel("Name").fill(`${name} Night`);
+  await page.getByLabel("Date").fill("2031-06-15");
+  await page.getByLabel("Description").fill("Evening start");
+  await page.getByLabel("Label").first().fill("10K road");
+  await page.getByRole("button", { name: "Save changes" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: `${name} Night` })).toBeVisible();
+  await expect(page).toHaveURL(raceUrl); // the slug stays
+  await expect(page.getByText("15 Jun 2031")).toBeVisible();
+  await expect(page.getByText("Evening start")).toBeVisible();
+  // The season entry followed the renamed distance.
+  await expect(season.getByRole("radio", { name: /^10K road \(10 km\)/ })).toBeChecked();
+  await expect(season.getByText("✓ In your season")).toBeVisible();
+
+  // Someone else sees the race but can't edit it.
+  await page.getByRole("button", { name: "Log out" }).click();
+  await page.getByRole("link", { name: "Sign up" }).click();
+  await page.getByLabel("Name").fill("Other Runner");
+  await page.getByLabel("Email").fill(`e2e-other-${Date.now()}@test.dev`);
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: "Sign up" }).click();
+  await expect(page).toHaveURL("/");
+  await page.goto(raceUrl);
+  await expect(page.getByRole("heading", { level: 1, name: `${name} Night` })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Edit race" })).toHaveCount(0);
+  await page.goto(`${raceUrl}/edit`);
+  await expect(page.getByText("Only the person who added this race can edit it.")).toBeVisible();
 });

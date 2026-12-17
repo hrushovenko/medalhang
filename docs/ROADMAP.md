@@ -5,7 +5,8 @@
 ## Phase 0: Scaffold ✅
 - ✅ Monorepo, Postgres, migrations, seed
 - ✅ Auth: register, login, logout, me (sessions in httpOnly cookie)
-- ✅ Races: list with filters (text, city, dates, distance range), pagination, detail, admin create
+- ✅ Races: list with filters (text, city, dates, distance range), pagination, detail
+- ✅ Until races are imported, any logged-in runner adds races; whoever added a race (or an admin) edits it: name, city, date, website, description, distances. A distance in someone's season can be renamed but not removed. Trade-off: the shared catalogue has no moderation yet
 - ✅ Integration tests, e2e, CI
 - ✅ API on NestJS (Express): modules, DI, guards, pipes ([ADR 0002](decisions/0002-migrate-api-to-nestjs.md))
 

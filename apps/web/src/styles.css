@@ -174,7 +174,8 @@ a {
 }
 
 input,
-select {
+select,
+textarea {
   font: inherit;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border);
@@ -205,6 +206,13 @@ label {
   padding: 0;
   display: grid;
   gap: 1rem;
+}
+.race-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 .race-card h3 {
   margin: 0 0 0.25rem;

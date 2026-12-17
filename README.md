@@ -61,7 +61,7 @@ apps/
       auth.tsx            # useMe / useLogin / useRegister / useLogout
       season.ts           # useSeason / useAddToSeason / useUpdateSeasonEntry / useDeleteSeasonEntry
       season-labels.ts    # display labels for priorities and statuses
-      pages/              # Races, RaceDetail (+ Add to my season), Season, Login, Register, NewRace
+      pages/              # Races, RaceDetail (+ Add to my season), Season, Login, Register, NewRace, EditRace
     e2e/                  # Playwright specs
 packages/
   shared/                 # Zod schemas + types (single source of truth)
@@ -72,6 +72,7 @@ packages/
 - **Server-side sessions in an httpOnly cookie** instead of JWT in localStorage: logout really invalidates the session, and the token is not reachable from JS (XSS).
 - **Vite proxy for `/api`** in dev: same origin, so cookies work without CORS issues.
 - **Zod schemas in a shared package**: the API validates with them, the web gets the types for free.
+- **Runners add and edit races** ([ADR 0003](docs/decisions/0003-runners-add-and-edit-races.md)): until races are imported, any logged-in user adds the races they need; the creator (or an admin) edits them, and a distance in someone's season can't be removed.
 - **NestJS with Express** ([ADR 0002](docs/decisions/0002-migrate-api-to-nestjs.md)): modules, DI, guards for auth, pipes for validation. Tests build the real app with a test DB through the same `configureApp()`, no HTTP server needed.
 - **Distances in meters as integers**: no floating point surprises (21.0975 km).
 - **Filters in the URL** on the races page: shareable links, back button works.

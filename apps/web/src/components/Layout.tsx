@@ -29,7 +29,7 @@ export function Layout() {
                   <NavLink to="/season">My season</NavLink>
                 </li>
               )}
-              {me?.role === "admin" && (
+              {me && (
                 <li>
                   <NavLink to="/races/new">Add race</NavLink>
                 </li>

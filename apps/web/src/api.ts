@@ -8,6 +8,7 @@ import type {
   Race,
   RegisterInput,
   SeasonEntry,
+  UpdateRaceInput,
   UpdateSeasonEntryInput,
 } from "@medalhang/shared";
 
@@ -45,6 +46,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const post = <T>(path: string, data?: unknown) =>
   request<T>(path, { method: "POST", body: data ? JSON.stringify(data) : undefined });
 
+const put = <T>(path: string, data: unknown) =>
+  request<T>(path, { method: "PUT", body: JSON.stringify(data) });
+
 const patch = <T>(path: string, data: unknown) =>
   request<T>(path, { method: "PATCH", body: JSON.stringify(data) });
 
@@ -57,6 +61,8 @@ export const api = {
   races: (params: URLSearchParams) => request<Paginated<Race>>(`/api/races?${params}`),
   race: (slug: string) => request<Race>(`/api/races/${encodeURIComponent(slug)}`),
   createRace: (input: CreateRaceInput) => post<Race>("/api/races", input),
+  updateRace: (id: string, input: UpdateRaceInput) =>
+    put<Race>(`/api/races/${encodeURIComponent(id)}`, input),
 
   season: (year?: number) =>
     request<SeasonEntry[]>(year === undefined ? "/api/me/season" : `/api/me/season?year=${year}`),

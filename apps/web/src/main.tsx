@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { LoginPage } from "./pages/LoginPage";
+import { EditRacePage } from "./pages/EditRacePage";
 import { NewRacePage } from "./pages/NewRacePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { RaceDetailPage } from "./pages/RaceDetailPage";
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <RacesPage /> },
       { path: "/races/new", element: <NewRacePage /> },
+      { path: "/races/:slug/edit", element: <EditRacePage /> },
       { path: "/races/:slug", element: <RaceDetailPage /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/register", element: <RegisterPage /> },

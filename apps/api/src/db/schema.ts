@@ -103,7 +103,10 @@ export const seasonEntries = pgTable(
       name: "season_entries_distance_race_fk",
       columns: [t.raceDistanceId, t.raceId],
       foreignColumns: [raceDistances.id, raceDistances.raceId],
-    }).onDelete("cascade"),
+    })
+      // A distance in someone's season can't be deleted: editing a race must not wipe
+      // runners' plans. The API checks first for a clear 409; this is the guarantee.
+      .onDelete("restrict"),
     // A runner enters a race at one distance only: one entry per user per race.
     // Enforced by the DB, so two concurrent requests can't both insert (a
     // SELECT-then-INSERT check in code would race). Its leading column also serves

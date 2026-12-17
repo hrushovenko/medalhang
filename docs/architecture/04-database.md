@@ -60,7 +60,7 @@ erDiagram
         uuid id PK
         uuid user_id FK "ON DELETE CASCADE; UNIQUE (user_id, race_id)"
         uuid race_id "with race_distance_id: composite FK"
-        uuid race_distance_id FK "(race_distance_id, race_id), ON DELETE CASCADE"
+        uuid race_distance_id FK "(race_distance_id, race_id), ON DELETE RESTRICT"
         priority priority "A | B | C"
         int target_time_sec "nullable, CHECK > 0"
         entry_status status "planned | registered | done | dns"
@@ -75,6 +75,7 @@ erDiagram
 - **`distance_m` as an integer in metres.** Integers compare exactly, while a floating-point `42.195` does not. In the same way, times will be stored in seconds (`finish_time_sec`) and formatted on the client.
 - **`ON DELETE`.** When a user is deleted, their sessions go too (`CASCADE`), but the races they created stay in the catalogue (`SET NULL`).
 - **One distance per race: `season_entries` has both `race_id` and `race_distance_id`.** A runner enters a race at one distance only, so the rule is `UNIQUE (user_id, race_id)`, and that needs `race_id` on the row. A copied `race_id` could disagree with the distance's race, so the two columns are one composite foreign key, `(race_distance_id, race_id) → race_distances (id, race_id)`: the pair must exist, and a mismatch is refused by the DB. (`race_distances` gets `UNIQUE (id, race_id)` only because a foreign key must point at a unique column set.) The first version had no `race_id` and allowed several distances per race; migration `0002` changed it.
+- **A planned distance can't be deleted (`ON DELETE RESTRICT`).** Whoever added a race may edit it, but removing a distance must not wipe the runners' plans that point at it. The API checks first and answers 409 with a clear message; the foreign key is the guarantee when an entry appears between that check and the delete. Renaming a distance or changing its length keeps its id, so entries stay attached.
 - **A unique constraint instead of a check in code.** "SELECT, then INSERT if absent" races when two requests arrive together; the constraint can't. The API inserts with `ON CONFLICT DO NOTHING` and answers 409 when no row comes back. The constraint's leading column also serves the "my season" lookup by `user_id`.
 - **Enum values live in `@medalhang/shared`.** `pgEnum("priority", prioritySchema.options)` uses the same list as the Zod schema, so the DB, validation and types can't drift.
 - **`date`, not `timestamptz`, for `start_date`.** A race happens "on 12 October in Kyiv", not at a specific UTC instant. Otherwise the date can shift by a day because of the time zone.

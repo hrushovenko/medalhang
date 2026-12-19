@@ -27,7 +27,10 @@ function testController({ path, handler }: TestRoute): Type<unknown> {
 }
 
 // Logging is off unless a test passes a stream to read the log lines from.
-export async function setupTestApp({ logStream }: { logStream?: DestinationStream } = {}) {
+export async function setupTestApp({
+  logStream,
+  trustProxyHops = 0,
+}: { logStream?: DestinationStream; trustProxyHops?: number } = {}) {
   const { db, pool } = createDb(process.env.DATABASE_URL!);
   const routes: TestRoute[] = [];
   let nest: NestExpressApplication | undefined;
@@ -44,6 +47,7 @@ export async function setupTestApp({ logStream }: { logStream?: DestinationStrea
         logger: false,
       }), {
       webOrigin: "http://localhost:5173",
+      trustProxyHops,
     });
     await nest.init();
     return nest;
@@ -77,6 +81,11 @@ export async function setupTestApp({ logStream }: { logStream?: DestinationStrea
 
 export type TestApp = Awaited<ReturnType<typeof setupTestApp>>["app"];
 
+function randomIp() {
+  const octet = () => Math.floor(Math.random() * 256);
+  return `10.${octet()}.${octet()}.${octet()}`;
+}
+
 // Returns the session cookie header for a freshly created user.
 export async function loginAs(
   app: TestApp,
@@ -98,6 +107,8 @@ export async function loginAs(
     method: "POST",
     url: "/api/auth/login",
     payload: { email, password },
+    // Its own address per login, so a file with many tests doesn't hit the per-IP limit.
+    remoteAddress: randomIp(),
   });
   const cookie = res.cookies.find((c) => c.name === "mh_session");
   if (!cookie) throw new Error("Login failed in test helper");

@@ -79,7 +79,7 @@ Examples: a New Year run on January 1 in several cities, an offline group traini
 
 ## Engineering backlog (pick up any time)
 - ESLint + Prettier + pre-commit hook
-- Rate limiting on auth endpoints (`@nestjs/throttler`)
+- ✅ Rate limiting on auth endpoints (`@nestjs/throttler`)
 - ✅ Request logging with request id · error tracking (Sentry)
 - Deploy: API + Postgres on Fly.io/Railway/Render, web on Vercel/Netlify or served by the API
 - Accessibility: axe checks inside Playwright (`@axe-core/playwright`)

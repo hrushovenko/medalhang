@@ -3,7 +3,12 @@ import { createDb } from "./db/client.js";
 import { env } from "./env.js";
 
 const { db, pool } = createDb(env.DATABASE_URL);
-const app = await createApp({ db, webOrigin: env.WEB_ORIGIN, logger: true });
+const app = await createApp({
+  db,
+  webOrigin: env.WEB_ORIGIN,
+  trustProxyHops: env.TRUST_PROXY_HOPS,
+  logger: true,
+});
 
 // Graceful shutdown: finish in-flight requests, then close DB connections.
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

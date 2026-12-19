@@ -2,6 +2,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useLogin } from "../auth";
 import { FormError } from "../components/FieldError";
+import { formText } from "../form";
 
 export function LoginPage() {
   const login = useLogin();
@@ -11,8 +12,8 @@ export function LoginPage() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     login.mutate(
-      { email: String(form.get("email")), password: String(form.get("password")) },
-      { onSuccess: () => navigate("/") },
+      { email: formText(form, "email"), password: formText(form, "password") },
+      { onSuccess: () => void navigate("/") },
     );
   }
 

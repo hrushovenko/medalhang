@@ -13,7 +13,7 @@ Runners find races, build a season plan (A/B/C priorities, target times), and ke
 | DB | PostgreSQL 16, Drizzle ORM + migrations |
 | Shared | `@medalhang/shared`: Zod schemas and types used by both sides |
 | Tests | Vitest (API integration, real Postgres), Playwright (e2e) |
-| CI | GitHub Actions: typecheck → tests → build → e2e |
+| CI | GitHub Actions: format → lint → typecheck → tests → build → e2e |
 
 ## Quick start
 
@@ -35,6 +35,8 @@ Demo admin: `admin@medalhang.local` / `admin12345`
 | `pnpm test` | API integration tests (uses `medalhang_test` DB) |
 | `pnpm e2e` | Playwright tests on their own `medalhang_e2e` DB (recreated each run) and ports 3100/5174; only Postgres must be running |
 | `pnpm typecheck` | TypeScript across all packages |
+| `pnpm lint` | ESLint across all packages |
+| `pnpm format` / `pnpm format:check` | Prettier: rewrite / only check |
 | `pnpm db:generate` | Create a migration after editing `apps/api/src/db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations |
 

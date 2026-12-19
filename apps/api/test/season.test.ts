@@ -233,7 +233,7 @@ describe("PATCH and DELETE /api/me/season/:id", () => {
     });
     expect(del.statusCode).toBe(404);
 
-    const [mine] = (await listSeason(alice.cookie)).json() as SeasonEntry[];
+    const [mine] = (await listSeason(alice.cookie)).json<SeasonEntry[]>();
     expect(mine).toMatchObject({ id: entry.id, priority: "B", targetTimeSec: 6000 });
     expect((await listSeason(bob.cookie)).json()).toEqual([]);
   });

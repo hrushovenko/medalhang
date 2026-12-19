@@ -343,7 +343,7 @@ describe("PUT /api/races/:id", () => {
 
     expect((await put(owner.cookie, edited({}), "not-a-uuid")).statusCode).toBe(400);
 
-    const other = (await createRace(trail)).json() as Race;
+    const other = (await createRace(trail)).json<Race>();
     const foreign = await put(
       owner.cookie,
       edited({ distances: [{ id: other.distances[0]!.id, label: "Stolen", distanceM: 50000 }] }),

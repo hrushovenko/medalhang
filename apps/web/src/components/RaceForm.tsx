@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import type { PublicUser, Race, UpdateRaceInput } from "@medalhang/shared";
 import { fieldError, FormError } from "./FieldError";
+import { formText } from "../form";
 
 // Whoever added a race may edit it; admins may edit any race (the API checks the same).
 export function canEditRace(me: PublicUser | null | undefined, race: Race): boolean {
@@ -44,7 +45,7 @@ export function RaceForm({
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const text = (name: string) => String(form.get(name) ?? "").trim();
+    const text = (name: string) => formText(form, name).trim();
     onSubmit({
       name: text("name"),
       city: text("city"),

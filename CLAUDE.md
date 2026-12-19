@@ -27,7 +27,8 @@ Run from the repo root (pnpm workspace, Node ≥22).
 - `pnpm db:up` (Postgres in Docker), `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed`
 - Single API test: `pnpm --filter @medalhang/api exec vitest run test/races.test.ts -t "paginates"`; watch mode: `pnpm --filter @medalhang/api test:watch`
 - Single e2e test: `pnpm --filter @medalhang/web exec playwright test -g "admin adds a race"`
-- No linter or formatter is set up yet; `pnpm typecheck` is the static check.
+- `pnpm lint`: ESLint with type-checked rules (`eslint.config.mjs`) · `pnpm format`: Prettier, writes (`pnpm format:check` only checks). CI runs both checks. Markdown, `.claude/` and generated migrations are not formatted.
+- Fix a lint finding in the code. Turn a rule off only in `eslint.config.mjs`, with a comment saying why.
 
 ## Architecture
 - **Shared contracts:** `@medalhang/shared` is consumed as TypeScript source (no build step). API validates with its Zod schemas; web uses the inferred types.

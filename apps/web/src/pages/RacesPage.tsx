@@ -7,6 +7,7 @@ import { useMe } from "../auth";
 import { ErrorCode } from "../components/FieldError";
 import { formatDate, formatKm } from "../format";
 import { useSeason } from "../season";
+import { formText } from "../form";
 
 const DISTANCE_PRESETS = [
   { value: "", label: "Any distance" },
@@ -55,8 +56,8 @@ export function RacesPage() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const next = new URLSearchParams();
-    const q = String(form.get("q") ?? "").trim();
-    const distance = String(form.get("distance") ?? "");
+    const q = formText(form, "q").trim();
+    const distance = formText(form, "distance");
     if (q) next.set("q", q);
     // The date range comes from a link (e.g. "Add a race" on the season page): keep it.
     for (const key of ["from", "to"]) {

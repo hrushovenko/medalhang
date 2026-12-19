@@ -78,7 +78,8 @@ Examples: a New Year run on January 1 in several cities, an offline group traini
 - AI race-day plan: course GPX + target time + weather → pacing by km (streamed via SSE)
 
 ## Engineering backlog (pick up any time)
-- ESLint + Prettier + pre-commit hook
+- ✅ ESLint + Prettier, checked in CI
+- Pre-commit hook for lint and format
 - ✅ Rate limiting on auth endpoints (`@nestjs/throttler`)
 - ✅ Request logging with request id · error tracking (Sentry)
 - Deploy: API + Postgres on Fly.io/Railway/Render, web on Vercel/Netlify or served by the API

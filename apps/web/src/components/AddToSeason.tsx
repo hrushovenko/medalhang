@@ -7,6 +7,7 @@ import { useAddToSeason, useSeason } from "../season";
 import { PRIORITY_LABELS, STATUS_LABELS } from "../season-labels";
 import { ErrorCode, fieldError, FormError } from "./FieldError";
 import { targetSeconds, TimeFields } from "./TimeFields";
+import { formText } from "../form";
 
 // "Add to my season" on the race page. A runner enters a race at one distance only (the API
 // enforces it with a 409). Every distance stays in the list: the chosen one is framed and
@@ -53,7 +54,7 @@ export function AddToSeason({ race }: { race: Race }) {
     const form = new FormData(formEl);
     add.mutate(
       {
-        raceDistanceId: String(form.get("raceDistanceId")),
+        raceDistanceId: formText(form, "raceDistanceId"),
         // Form values are plain strings: validate instead of casting.
         priority: prioritySchema.parse(form.get("priority")),
         targetTimeSec: targetSeconds(form) ?? undefined,

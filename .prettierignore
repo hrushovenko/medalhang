@@ -1,0 +1,11 @@
+# Generated
+pnpm-lock.yaml
+apps/api/drizzle
+dist
+dist-e2e
+playwright-report
+test-results
+
+# Prose and diagrams are laid out by hand
+*.md
+.claude

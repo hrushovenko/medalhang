@@ -46,3 +46,13 @@ Run from the repo root (pnpm workspace, Node ≥22).
 - e2e is isolated from dev: its own `medalhang_e2e` DB and ports (API 3100, web 5174), fresh servers every run. The API `e2e:serve` script runs `src/db/prepare-e2e.ts` (create DB if missing → migrate → truncate all public tables → seed) before starting. The script refuses any DB whose name doesn't end in `_e2e`. Tests can rely on the seed data, and on nothing left over from earlier runs. First run locally needs `pnpm --filter @medalhang/web exec playwright install chromium`.
 - `medalhang_test` is created by `docker/init-test-db.sql` only when the Docker volume is first initialised; on an older volume it is missing (`docker compose down -v` recreates it and wipes data). CI creates it explicitly.
 - The seed is idempotent by race name, scoped to races created by the seed admin (demo dates are relative to today and slugs contain the year). Demo admin: `admin@medalhang.local` / `admin12345`.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues in `hrushovenko/medalhang` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root, ADRs in `docs/decisions/`. See `docs/agents/domain.md`.

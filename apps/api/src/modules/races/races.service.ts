@@ -1,4 +1,19 @@
-import { and, asc, count, eq, exists, gte, ilike, inArray, like, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  eq,
+  exists,
+  gte,
+  ilike,
+  inArray,
+  like,
+  lte,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { Inject, Injectable } from "@nestjs/common";
 import type {
   CreateRaceInput,
@@ -128,7 +143,11 @@ export class RaceService {
       lte(races.startDate, `${year}-12-31`),
     ];
     if (exceptId) where.push(ne(races.id, exceptId));
-    const [twin] = await tx.select({ id: races.id }).from(races).where(and(...where)).limit(1);
+    const [twin] = await tx
+      .select({ id: races.id })
+      .from(races)
+      .where(and(...where))
+      .limit(1);
     if (twin) throw new HttpError(409, "Race with this name and year already exists");
   }
 
@@ -153,7 +172,8 @@ export class RaceService {
       return await this.insertRace(input, userId);
     } catch (e) {
       // Two requests picked the same free slug at once: the unique index refused one.
-      if (pgCode(e) === "23505") throw new HttpError(409, "Race with this name and year already exists");
+      if (pgCode(e) === "23505")
+        throw new HttpError(409, "Race with this name and year already exists");
       throw e;
     }
   }
@@ -239,7 +259,8 @@ export class RaceService {
           .groupBy(raceDistances.id, raceDistances.label);
         const [first] = used;
         if (first) {
-          const who = first.runners === 1 ? "1 runner's season" : `${first.runners} runners' seasons`;
+          const who =
+            first.runners === 1 ? "1 runner's season" : `${first.runners} runners' seasons`;
           throw new HttpError(
             409,
             `${first.label} is in ${who}, so it can't be removed. You can rename it or change its length.`,
@@ -249,7 +270,10 @@ export class RaceService {
           await tx.delete(raceDistances).where(inArray(raceDistances.id, removedIds));
         } catch (e) {
           if (pgCode(e) === "23503") {
-            throw new HttpError(409, "A distance was just added to someone's season, so it can't be removed");
+            throw new HttpError(
+              409,
+              "A distance was just added to someone's season, so it can't be removed",
+            );
           }
           throw e;
         }

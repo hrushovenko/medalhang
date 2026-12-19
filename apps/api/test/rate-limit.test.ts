@@ -49,7 +49,9 @@ describe("rate limiting", () => {
     expect(blocked.cookies).toEqual([]);
 
     expect((await login(ctx.app, attacker, "other@test.dev", "guess")).statusCode).toBe(401);
-    expect((await login(ctx.app, { ip: "192.0.2.3" }, owner.email, owner.password)).statusCode).toBe(200);
+    expect(
+      (await login(ctx.app, { ip: "192.0.2.3" }, owner.email, owner.password)).statusCode,
+    ).toBe(200);
   });
 
   // Invalid bodies (400) count too and skip bcrypt, which keeps these loops fast.

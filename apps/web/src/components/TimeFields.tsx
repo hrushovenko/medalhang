@@ -10,7 +10,11 @@ export function targetSeconds(form: FormData): number | null {
 
 function split(totalSec: number | null | undefined) {
   if (!totalSec) return { h: undefined, m: undefined, s: undefined };
-  return { h: Math.floor(totalSec / 3600), m: Math.floor((totalSec % 3600) / 60), s: totalSec % 60 };
+  return {
+    h: Math.floor(totalSec / 3600),
+    m: Math.floor((totalSec % 3600) / 60),
+    s: totalSec % 60,
+  };
 }
 
 export function TimeFields({
@@ -29,15 +33,36 @@ export function TimeFields({
       <div className="time-row">
         <label>
           Hours
-          <input name="hours" type="number" min="0" max="48" inputMode="numeric" defaultValue={d.h} />
+          <input
+            name="hours"
+            type="number"
+            min="0"
+            max="48"
+            inputMode="numeric"
+            defaultValue={d.h}
+          />
         </label>
         <label>
           Minutes
-          <input name="minutes" type="number" min="0" max="59" inputMode="numeric" defaultValue={d.m} />
+          <input
+            name="minutes"
+            type="number"
+            min="0"
+            max="59"
+            inputMode="numeric"
+            defaultValue={d.m}
+          />
         </label>
         <label>
           Seconds
-          <input name="seconds" type="number" min="0" max="59" inputMode="numeric" defaultValue={d.s} />
+          <input
+            name="seconds"
+            type="number"
+            min="0"
+            max="59"
+            inputMode="numeric"
+            defaultValue={d.s}
+          />
         </label>
       </div>
       {error && <small className="form-error">{error}</small>}

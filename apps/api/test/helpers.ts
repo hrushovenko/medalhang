@@ -42,13 +42,16 @@ export async function setupTestApp({
       imports: [AppModule.forRoot({ db, logger: Boolean(logStream), logStream })],
       controllers: routes.map(testController),
     }).compile();
-    nest = configureApp(moduleRef.createNestApplication<NestExpressApplication>({
+    nest = configureApp(
+      moduleRef.createNestApplication<NestExpressApplication>({
         ...NEST_APP_OPTIONS,
         logger: false,
-      }), {
-      webOrigin: "http://localhost:5173",
-      trustProxyHops,
-    });
+      }),
+      {
+        webOrigin: "http://localhost:5173",
+        trustProxyHops,
+      },
+    );
     await nest.init();
     return nest;
   }

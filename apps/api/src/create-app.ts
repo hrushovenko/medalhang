@@ -25,7 +25,10 @@ export const NEST_APP_OPTIONS = { bodyParser: false } as const;
 
 // Global HTTP setup, shared by the server and the tests so both run the same app.
 // Order matters: middleware registered with app.use() runs in this order, before Nest routing.
-export function configureApp<T extends NestExpressApplication>(app: T, { webOrigin, trustProxyHops }: AppOptions): T {
+export function configureApp<T extends NestExpressApplication>(
+  app: T,
+  { webOrigin, trustProxyHops }: AppOptions,
+): T {
   // Don't advertise the server stack to every client.
   app.disable("x-powered-by");
   app.set("trust proxy", trustProxyHops);
@@ -48,7 +51,12 @@ type CreateAppOptions = AppOptions & {
   logger?: boolean;
 };
 
-export async function createApp({ db, webOrigin, trustProxyHops, logger = false }: CreateAppOptions) {
+export async function createApp({
+  db,
+  webOrigin,
+  trustProxyHops,
+  logger = false,
+}: CreateAppOptions) {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot({ db, logger }), {
     // Hold Nest's startup logs until the pino logger is in place, so they are JSON too.
     ...NEST_APP_OPTIONS,

@@ -49,7 +49,10 @@ test("theme toggle switches to dark mode and remembers it", async ({ page }) => 
 
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "dark");
-  await expect(page.getByRole("button", { name: "Dark mode" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Dark mode" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("server error shows a reference code the user can report", async ({ page }) => {
@@ -121,10 +124,14 @@ test("runner adds a race to their season, updates it and removes it", async ({ p
 
   // The races list marks the race and the planned distance; other races stay plain.
   await page.getByRole("link", { name: "← All races" }).click();
-  const lviv = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: "Demo Lviv Marathon" }) });
+  const lviv = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name: "Demo Lviv Marathon" }) });
   await expect(lviv.getByText("✓ In your season · Marathon")).toBeVisible();
   await expect(lviv.getByText("Marathon (42.2 km) · A, in your season")).toBeVisible();
-  const kyiv = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: "Demo Kyiv Half Marathon" }) });
+  const kyiv = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name: "Demo Kyiv Half Marathon" }) });
   await expect(kyiv.getByText("✓ In your season")).toHaveCount(0);
   await page.getByRole("link", { name: "Demo Lviv Marathon" }).click();
 
@@ -145,14 +152,18 @@ test("runner adds a race to their season, updates it and removes it", async ({ p
 
   // Change the target, then clear it; the status set above must survive both.
   const entry = page.getByRole("listitem").filter({ hasText: "Demo Lviv Marathon" });
-  await page.getByRole("button", { name: "Edit target time for Demo Lviv Marathon Marathon" }).click();
+  await page
+    .getByRole("button", { name: "Edit target time for Demo Lviv Marathon Marathon" })
+    .click();
   await expect(entry.getByLabel("Hours")).toHaveValue("3");
   await expect(entry.getByLabel("Minutes")).toHaveValue("30");
   await entry.getByLabel("Minutes").fill("20");
   await entry.getByRole("button", { name: "Save target" }).click();
   await expect(entry.getByText("target 3:20:00")).toBeVisible();
 
-  await page.getByRole("button", { name: "Edit target time for Demo Lviv Marathon Marathon" }).click();
+  await page
+    .getByRole("button", { name: "Edit target time for Demo Lviv Marathon Marathon" })
+    .click();
   await entry.getByLabel("Hours").fill("");
   await entry.getByLabel("Minutes").fill("");
   await entry.getByRole("button", { name: "Save target" }).click();
@@ -162,7 +173,9 @@ test("runner adds a race to their season, updates it and removes it", async ({ p
   await expect(entry.getByText(/target \d/)).toHaveCount(0);
   await expect(page.getByLabel("Status for Demo Lviv Marathon Marathon")).toHaveValue("registered");
 
-  await page.getByRole("button", { name: "Remove Demo Lviv Marathon Marathon from season" }).click();
+  await page
+    .getByRole("button", { name: "Remove Demo Lviv Marathon Marathon from season" })
+    .click();
   await expect(page.getByText(/No races planned for \d{4} yet/)).toBeVisible();
 
   // Adding another race starts from the season page: the race list for that year.
@@ -181,7 +194,9 @@ test("runner adds a race to their season, updates it and removes it", async ({ p
   await expect(page.getByRole("link", { name: "Demo Lviv Marathon" })).toBeVisible();
 });
 
-test("the next user on the same browser never sees the previous user's season", async ({ page }) => {
+test("the next user on the same browser never sees the previous user's season", async ({
+  page,
+}) => {
   await page.goto("/register");
   await page.getByLabel("Name").fill("First Runner");
   await page.getByLabel("Email").fill(`e2e-first-${Date.now()}@test.dev`);
@@ -257,7 +272,9 @@ test("a race added in another tab gets marked after the 409", async ({ page, con
   await expect(otherSeason.getByText("You're running Marathon in this race.")).toBeVisible();
 });
 
-test("a runner adds a race, edits it, and can't remove a distance that is planned", async ({ page }) => {
+test("a runner adds a race, edits it, and can't remove a distance that is planned", async ({
+  page,
+}) => {
   const name = `E2E Edit ${Date.now()}`;
   await page.goto("/register");
   await page.getByLabel("Name").fill("Race Owner");

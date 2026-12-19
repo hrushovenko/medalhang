@@ -10,7 +10,11 @@ import { formatDate, formatKm } from "../format";
 export function RaceDetailPage() {
   const { slug = "" } = useParams();
   const { data: me } = useMe();
-  const { data: race, error, isPending } = useQuery({
+  const {
+    data: race,
+    error,
+    isPending,
+  } = useQuery({
     queryKey: ["race", slug],
     queryFn: () => api.race(slug),
   });

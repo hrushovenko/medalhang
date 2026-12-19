@@ -77,7 +77,10 @@ export async function runSeed(databaseUrl: string) {
       .where(
         and(
           eq(races.createdBy, admin!.id),
-          inArray(races.name, demoRaces.map((r) => r.name)),
+          inArray(
+            races.name,
+            demoRaces.map((r) => r.name),
+          ),
         ),
       )
       .orderBy(asc(races.createdAt));
@@ -98,12 +101,22 @@ export async function runSeed(databaseUrl: string) {
             await db
               .selectDistinct({ raceId: seasonEntries.raceId })
               .from(seasonEntries)
-              .where(inArray(seasonEntries.raceId, duplicates.map((r) => r.id)))
+              .where(
+                inArray(
+                  seasonEntries.raceId,
+                  duplicates.map((r) => r.id),
+                ),
+              )
           ).map((e) => e.raceId),
         );
         const removable = duplicates.filter((r) => !planned.has(r.id));
         if (removable.length) {
-          await db.delete(races).where(inArray(races.id, removable.map((r) => r.id)));
+          await db.delete(races).where(
+            inArray(
+              races.id,
+              removable.map((r) => r.id),
+            ),
+          );
           console.log(`Removed ${removable.length} duplicate(s) of "${race.name}"`);
         }
         if (planned.size) {

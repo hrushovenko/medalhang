@@ -14,7 +14,12 @@
   --on-accent: #1c1b19; /* text on var(--accent), e.g. the A-race badge: 5.3:1 */
   --radius: 12px;
   color-scheme: light;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   color: var(--text);
   background: var(--bg);
   line-height: 1.5;

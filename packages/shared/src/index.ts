@@ -115,7 +115,11 @@ export const visibilitySchema = z.enum(["public", "friends", "private"]);
 export type Visibility = z.infer<typeof visibilitySchema>;
 
 // Seconds; 48 h covers multi-day ultras.
-const targetTimeSec = z.number().int().positive().max(48 * 60 * 60);
+const targetTimeSec = z
+  .number()
+  .int()
+  .positive()
+  .max(48 * 60 * 60);
 
 export const createSeasonEntrySchema = z.object({
   raceDistanceId: z.string().uuid(),

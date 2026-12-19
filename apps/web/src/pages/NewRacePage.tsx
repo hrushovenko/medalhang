@@ -29,7 +29,12 @@ export function NewRacePage() {
         pending={create.isPending}
         error={create.error}
         // A new race has no distance ids yet: the create input is the same minus ids.
-        onSubmit={(input) => create.mutate({ ...input, distances: input.distances.map(({ label, distanceM }) => ({ label, distanceM })) })}
+        onSubmit={(input) =>
+          create.mutate({
+            ...input,
+            distances: input.distances.map(({ label, distanceM }) => ({ label, distanceM })),
+          })
+        }
       />
     </>
   );

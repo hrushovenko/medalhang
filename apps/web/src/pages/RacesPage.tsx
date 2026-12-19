@@ -73,7 +73,9 @@ export function RacesPage() {
   }
 
   const currentDistance =
-    params.get("minKm") && params.get("maxKm") ? `${params.get("minKm")}-${params.get("maxKm")}` : "";
+    params.get("minKm") && params.get("maxKm")
+      ? `${params.get("minKm")}-${params.get("maxKm")}`
+      : "";
 
   return (
     <>
@@ -133,12 +135,15 @@ export function RacesPage() {
                     {mine && (
                       <>
                         {" "}
-                        <span className="planned-badge">✓ In your season · {mine.distance.label}</span>
+                        <span className="planned-badge">
+                          ✓ In your season · {mine.distance.label}
+                        </span>
                       </>
                     )}
                   </h3>
                   <p className="muted">
-                    <time dateTime={race.startDate}>{formatDate(race.startDate)}</time> · {race.city}
+                    <time dateTime={race.startDate}>{formatDate(race.startDate)}</time> ·{" "}
+                    {race.city}
                   </p>
                   <ul className="chips" aria-label="Distances">
                     {race.distances.map((d) => {

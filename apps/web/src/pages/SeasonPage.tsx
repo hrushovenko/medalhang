@@ -121,13 +121,19 @@ export function SeasonPage() {
             const name = `${e.race.name} ${e.distance.label}`;
             const value = shown(e);
             return (
-              <li key={e.id} className={`card season-entry season-entry--${e.priority.toLowerCase()}`}>
+              <li
+                key={e.id}
+                className={`card season-entry season-entry--${e.priority.toLowerCase()}`}
+              >
                 <div>
                   <time dateTime={e.race.startDate} className="muted">
                     {formatDate(e.race.startDate)}
                   </time>
                   <h3>
-                    <span className={`priority-badge priority-badge--${e.priority.toLowerCase()}`} aria-hidden="true">
+                    <span
+                      className={`priority-badge priority-badge--${e.priority.toLowerCase()}`}
+                      aria-hidden="true"
+                    >
                       {e.priority}
                     </span>{" "}
                     <Link to={`/races/${e.race.slug}`}>{e.race.name}</Link>
@@ -156,7 +162,10 @@ export function SeasonPage() {
                       aria-label={`Priority for ${name}`}
                       value={value.priority}
                       onChange={(ev) =>
-                        update.mutate({ id: e.id, input: { priority: prioritySchema.parse(ev.target.value) } })
+                        update.mutate({
+                          id: e.id,
+                          input: { priority: prioritySchema.parse(ev.target.value) },
+                        })
                       }
                     >
                       {prioritySchema.options.map((p) => (
@@ -172,7 +181,10 @@ export function SeasonPage() {
                       aria-label={`Status for ${name}`}
                       value={value.status}
                       onChange={(ev) =>
-                        update.mutate({ id: e.id, input: { status: entryStatusSchema.parse(ev.target.value) } })
+                        update.mutate({
+                          id: e.id,
+                          input: { status: entryStatusSchema.parse(ev.target.value) },
+                        })
                       }
                     >
                       {entryStatusSchema.options.map((s) => (

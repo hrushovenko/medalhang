@@ -74,7 +74,11 @@ export function AddToSeason({ race }: { race: Race }) {
           <ul className="distance-options">
             {race.distances.map((d, i) => {
               const chosen = entry?.distance.id === d.id;
-              const variant = chosen ? " distance-option--planned" : entry ? " distance-option--locked" : "";
+              const variant = chosen
+                ? " distance-option--planned"
+                : entry
+                  ? " distance-option--locked"
+                  : "";
               return (
                 <li key={d.id}>
                   <label className={`distance-option${variant}`}>
@@ -93,7 +97,8 @@ export function AddToSeason({ race }: { race: Race }) {
                       <span className="distance-option__planned">
                         <span className="planned-badge">✓ In your season</span>{" "}
                         {PRIORITY_LABELS[entry.priority]} · {STATUS_LABELS[entry.status]}
-                        {entry.targetTimeSec !== null && ` · target ${formatDuration(entry.targetTimeSec)}`}
+                        {entry.targetTimeSec !== null &&
+                          ` · target ${formatDuration(entry.targetTimeSec)}`}
                       </span>
                     )}
                   </label>
@@ -115,7 +120,10 @@ export function AddToSeason({ race }: { race: Race }) {
                 ))}
               </select>
             </label>
-            <TimeFields legend="Target time (optional)" error={fieldError(add.error, "targetTimeSec")} />
+            <TimeFields
+              legend="Target time (optional)"
+              error={fieldError(add.error, "targetTimeSec")}
+            />
             <FormError error={add.error} />
             <button type="submit" className="btn" disabled={add.isPending}>
               {add.isPending ? "Adding…" : "Add to season"}

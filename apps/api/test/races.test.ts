@@ -49,7 +49,11 @@ describe("POST /api/races", () => {
   // Requirement changed: until races are imported, runners add them by hand, so any
   // logged-in user may create one (was admin-only, 403 for users).
   it("returns 401 for guests and lets any logged-in user add a race as its creator", async () => {
-    const guest = await ctx.app.inject({ method: "POST", url: "/api/races", payload: halfMarathon });
+    const guest = await ctx.app.inject({
+      method: "POST",
+      url: "/api/races",
+      payload: halfMarathon,
+    });
     expect(guest.statusCode).toBe(401);
 
     const { cookie, userId } = await loginAs(ctx.app, ctx.db, "user");
@@ -246,7 +250,10 @@ describe("PUT /api/races/:id", () => {
       headers: { cookie: runner.cookie },
     });
     expect(season.json()).toMatchObject([
-      { race: { startDate: "2030-10-01" }, distance: { id: half.id, label: "Half", distanceM: 21100 } },
+      {
+        race: { startDate: "2030-10-01" },
+        distance: { id: half.id, label: "Half", distanceM: 21100 },
+      },
     ]);
   });
 
@@ -255,14 +262,19 @@ describe("PUT /api/races/:id", () => {
     await addToSeason("Half marathon");
     const res = await put(
       owner.cookie,
-      edited({ name: "Should not stick", distances: [{ id: distance("10K").id, label: "10K", distanceM: 10000 }] }),
+      edited({
+        name: "Should not stick",
+        distances: [{ id: distance("10K").id, label: "10K", distanceM: 10000 }],
+      }),
     );
     expect(res.statusCode).toBe(409);
     expect(res.json().error).toBe(
       "Half marathon is in 2 runners' seasons, so it can't be removed. You can rename it or change its length.",
     );
 
-    const fetched = (await ctx.app.inject({ method: "GET", url: "/api/races/test-half-2030" })).json();
+    const fetched = (
+      await ctx.app.inject({ method: "GET", url: "/api/races/test-half-2030" })
+    ).json();
     expect(fetched.name).toBe("Test Half");
     expect(fetched.distances).toHaveLength(2);
   });
@@ -271,7 +283,9 @@ describe("PUT /api/races/:id", () => {
     await addToSeason("Half marathon");
     const res = await put(
       owner.cookie,
-      edited({ distances: [{ id: distance("Half marathon").id, label: "Half marathon", distanceM: 21097 }] }),
+      edited({
+        distances: [{ id: distance("Half marathon").id, label: "Half marathon", distanceM: 21097 }],
+      }),
     );
     expect(res.statusCode).toBe(200);
     expect(res.json().distances.map((d: { label: string }) => d.label)).toEqual(["Half marathon"]);
@@ -292,13 +306,22 @@ describe("PUT /api/races/:id", () => {
     expect(sameName.json().error).toBe("Race with this name and year already exists");
 
     // Same name in another year is fine; moving into that year is not.
-    expect((await put(owner.cookie, edited({ name: "Other Race", startDate: "2031-08-01" }))).statusCode).toBe(200);
-    expect((await put(owner.cookie, edited({ name: "Other Race", startDate: "2030-09-01" }))).statusCode).toBe(409);
+    expect(
+      (await put(owner.cookie, edited({ name: "Other Race", startDate: "2031-08-01" }))).statusCode,
+    ).toBe(200);
+    expect(
+      (await put(owner.cookie, edited({ name: "Other Race", startDate: "2030-09-01" }))).statusCode,
+    ).toBe(409);
   });
 
   it("still lets an existing same-name, same-year race be edited", async () => {
     // Older data can hold two such races (the duplicate check used to compare slugs).
-    await ctx.db.insert(races).values({ slug: "test-half-2030-old", name: "Test Half", city: "Kyiv", startDate: "2030-09-01" });
+    await ctx.db.insert(races).values({
+      slug: "test-half-2030-old",
+      name: "Test Half",
+      city: "Kyiv",
+      startDate: "2030-09-01",
+    });
     const res = await put(owner.cookie, edited({ description: "Fixed the description" }));
     expect(res.statusCode).toBe(200);
     expect(res.json().description).toBe("Fixed the description");
@@ -316,7 +339,9 @@ describe("PUT /api/races/:id", () => {
     const stranger = await loginAs(ctx.app, ctx.db, "user");
     const res = await put(stranger.cookie, edited({ name: "Stranger" }));
     expect(res.statusCode).toBe(403);
-    const fetched = (await ctx.app.inject({ method: "GET", url: "/api/races/test-half-2030" })).json();
+    const fetched = (
+      await ctx.app.inject({ method: "GET", url: "/api/races/test-half-2030" })
+    ).json();
     expect(fetched.name).toBe("Test Half");
   });
 
@@ -354,7 +379,9 @@ describe("PUT /api/races/:id", () => {
 
   it("the database refuses to delete a distance in someone's season", async () => {
     await addToSeason("10K");
-    await expect(ctx.db.delete(raceDistances).where(eq(raceDistances.id, distance("10K").id))).rejects.toMatchObject({
+    await expect(
+      ctx.db.delete(raceDistances).where(eq(raceDistances.id, distance("10K").id)),
+    ).rejects.toMatchObject({
       cause: { code: "23503", constraint: "season_entries_distance_race_fk" },
     });
     expect(await ctx.db.select().from(seasonEntries)).toHaveLength(1);

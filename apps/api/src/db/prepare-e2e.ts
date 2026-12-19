@@ -22,7 +22,9 @@ async function createDatabaseIfMissing() {
   const client = new pg.Client({ connectionString: adminUrl.toString() });
   await client.connect();
   try {
-    const { rowCount } = await client.query("SELECT 1 FROM pg_database WHERE datname = $1", [dbName]);
+    const { rowCount } = await client.query("SELECT 1 FROM pg_database WHERE datname = $1", [
+      dbName,
+    ]);
     // Identifiers can't be query parameters; dbName is safe, the regex above allows only [a-z0-9_].
     if (!rowCount) await client.query(`CREATE DATABASE "${dbName}"`);
   } finally {

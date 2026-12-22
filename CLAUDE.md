@@ -23,7 +23,7 @@ MedalHang: runners find races, plan a season (A/B/C priorities, target times) an
 Run from the repo root (pnpm workspace, Node ≥22).
 - `pnpm dev`: API on :3000 + web on :5173 (the API rebuilds with tsup + SWC and restarts on change)
 - `pnpm typecheck`, `pnpm build`
-- `pnpm test`: API integration tests (Vitest) · `pnpm e2e`: Playwright
+- `pnpm test`: web unit tests (pure functions, `apps/web/src/*.test.ts`), then API integration tests (both Vitest) · `pnpm e2e`: Playwright
 - `pnpm db:up` (Postgres in Docker), `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed`
 - Single API test: `pnpm --filter @medalhang/api exec vitest run test/races.test.ts -t "paginates"`; watch mode: `pnpm --filter @medalhang/api test:watch`
 - Single e2e test: `pnpm --filter @medalhang/web exec playwright test -g "admin adds a race"`

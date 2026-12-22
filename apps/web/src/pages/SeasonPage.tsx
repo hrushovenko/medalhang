@@ -4,7 +4,8 @@ import { entryStatusSchema, prioritySchema, type SeasonEntry } from "@medalhang/
 import { useMe } from "../auth";
 import { ErrorCode, fieldError, FormError } from "../components/FieldError";
 import { targetSeconds, TimeFields } from "../components/TimeFields";
-import { formatDate, formatDuration, formatKm, formatMonth } from "../format";
+import { formatDate, formatDuration, formatKm, formatMonth, today } from "../format";
+import { evenSplits, formatPace } from "../pace";
 import {
   useDeleteSeasonEntry,
   usePendingSeasonUpdates,
@@ -12,6 +13,7 @@ import {
   useUpdateSeasonEntry,
 } from "../season";
 import { PRIORITY_LABELS, STATUS_LABELS } from "../season-labels";
+import { seasonWarnings } from "../season-warnings";
 
 // The year lives in the URL (?year=2027): links to a season are shareable and Back works.
 function yearFrom(params: URLSearchParams): number {
@@ -45,6 +47,7 @@ function TargetEditor({ entry, onDone }: { entry: SeasonEntry; onDone: () => voi
     <form className="form" onSubmit={onSubmit}>
       <TimeFields
         legend="Target time (leave empty for none)"
+        distanceM={entry.distance.distanceM}
         defaultSec={entry.targetTimeSec}
         error={fieldError(save.error, "targetTimeSec")}
       />
@@ -61,11 +64,45 @@ function TargetEditor({ entry, onDone }: { entry: SeasonEntry; onDone: () => voi
   );
 }
 
+function Splits({
+  name,
+  targetSec,
+  distanceM,
+}: {
+  name: string;
+  targetSec: number;
+  distanceM: number;
+}) {
+  return (
+    <details>
+      <summary>Splits</summary>
+      <table className="splits" aria-label={`Splits for ${name}`}>
+        <thead>
+          <tr>
+            <th scope="col">Distance</th>
+            <th scope="col">Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {evenSplits(targetSec, distanceM).map((s) => (
+            <tr key={s.distanceM}>
+              <th scope="row">{formatKm(s.distanceM)}</th>
+              <td>{formatDuration(s.timeSec)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
 export function SeasonPage() {
   const { data: me, isPending: mePending, error: meError } = useMe();
   const [params, setParams] = useSearchParams();
   const year = yearFrom(params);
   const season = useSeason(year, Boolean(me));
+  // Every year, for the warnings: a December race can be too close to a January one.
+  const allYears = useSeason(undefined, Boolean(me));
   const update = useUpdateSeasonEntry();
   const pending = usePendingSeasonUpdates();
   const remove = useDeleteSeasonEntry();
@@ -95,6 +132,8 @@ export function SeasonPage() {
       status: change.status ?? entry.status,
     };
   }
+
+  const warnings = seasonWarnings(allYears.data ?? [], today(), year);
 
   function content() {
     if (season.isPending) return <p>Loading…</p>;
@@ -140,8 +179,16 @@ export function SeasonPage() {
                   </h3>
                   <p className="muted">
                     {e.distance.label} · {formatKm(e.distance.distanceM)} · {e.race.city}
-                    {e.targetTimeSec !== null && ` · target ${formatDuration(e.targetTimeSec)}`}
+                    {e.targetTimeSec !== null &&
+                      ` · target ${formatDuration(e.targetTimeSec)} (${formatPace(e.targetTimeSec, e.distance.distanceM)})`}
                   </p>
+                  {e.targetTimeSec !== null && (
+                    <Splits
+                      name={name}
+                      targetSec={e.targetTimeSec}
+                      distanceM={e.distance.distanceM}
+                    />
+                  )}
                   {editing === e.id ? (
                     <TargetEditor entry={e} onDone={() => setEditing(null)} />
                   ) : (
@@ -230,6 +277,26 @@ export function SeasonPage() {
         </Link>
       </div>
       <FormError error={update.error ?? remove.error} />
+      {/* No warnings must mean "checked and fine", so say when the check itself failed. */}
+      {allYears.error && !season.error && (
+        <p role="alert">
+          Could not check your plan for races too close together.
+          <ErrorCode error={allYears.error} />
+        </p>
+      )}
+      {/* Always rendered: a live region announces only what changes inside it. */}
+      <div role="status">
+        {warnings.length > 0 && (
+          <section className="card season-warnings" aria-labelledby="season-warnings">
+            <h2 id="season-warnings">Check your plan</h2>
+            <ul>
+              {warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
       {content()}
     </>
   );

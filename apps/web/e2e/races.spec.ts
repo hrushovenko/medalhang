@@ -340,3 +340,71 @@ test("a runner adds a race, edits it, and can't remove a distance that is planne
   await page.goto(`${raceUrl}/edit`);
   await expect(page.getByText("Only the person who added this race can edit it.")).toBeVisible();
 });
+
+test("season shows pace and splits for a target, and warns about marathons too close together", async ({
+  page,
+}) => {
+  const stamp = Date.now();
+  await page.goto("/register");
+  await page.getByLabel("Name").fill("Pace Runner");
+  await page.getByLabel("Email").fill(`e2e-pace-${stamp}@test.dev`);
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: "Sign up" }).click();
+  await expect(page.getByRole("link", { name: "My season" })).toBeVisible();
+
+  // Two marathons two weeks apart, across New Year: each season page has only one of them.
+  const plans = [
+    { name: `Pace December ${stamp}`, startDate: "2034-12-24" },
+    { name: `Pace January ${stamp}`, startDate: "2035-01-07" },
+  ];
+  const slugs: string[] = [];
+  for (const plan of plans) {
+    const res = await page.request.post("/api/races", {
+      data: {
+        ...plan,
+        city: "Kyiv",
+        distances: [
+          { label: "10K", distanceM: 10000 },
+          { label: "Marathon", distanceM: 42195 },
+        ],
+      },
+    });
+    expect(res.status()).toBe(201);
+    slugs.push(((await res.json()) as { slug: string }).slug);
+  }
+
+  // The pace follows what is typed, and the chosen distance.
+  await page.goto(`/races/${slugs[0]}`);
+  await page.getByLabel("Priority").selectOption("A");
+  await page.getByLabel("Hours").fill("3");
+  await page.getByLabel("Minutes").fill("30");
+  await expect(page.getByText("Pace: 21:00 /km")).toBeVisible(); // 10K is preselected
+  await page.getByRole("radio", { name: "Marathon (42.2 km)" }).check();
+  await expect(page.getByText("Pace: 4:59 /km")).toBeVisible();
+  await page.getByRole("button", { name: "Add to season" }).click();
+  await expect(page.getByText("✓ In your season")).toBeVisible();
+
+  await page.goto("/season?year=2034");
+  await expect(page.getByText("target 3:30:00 (4:59 /km)")).toBeVisible();
+  await page.getByText("Splits").click();
+  const splits = page.getByRole("table", { name: /^Splits for Pace December/ });
+  await expect(splits.getByRole("row", { name: "5 km 24:53" })).toBeVisible();
+  await expect(splits.getByRole("row", { name: "42.2 km 3:30:00" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Check your plan" })).toHaveCount(0);
+
+  await page.goto(`/races/${slugs[1]}`);
+  await page.getByRole("radio", { name: "Marathon (42.2 km)" }).check();
+  await page.getByRole("button", { name: "Add to season" }).click();
+  await expect(page.getByText("✓ In your season")).toBeVisible();
+
+  const warning = page.getByText(/are both marathons or longer, 14 days apart/);
+  await page.goto("/season?year=2034");
+  await expect(warning).toBeVisible();
+  await page.goto("/season?year=2035");
+  await expect(warning).toBeVisible();
+  await expect(page.getByText(/are both A races/)).toHaveCount(0);
+
+  // Raising the second one to A adds the other warning.
+  await page.getByLabel(/^Priority for Pace January/).selectOption("A");
+  await expect(page.getByText(/are both A races, 14 days apart/)).toBeVisible();
+});

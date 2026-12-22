@@ -384,11 +384,42 @@ fieldset {
 .season-entry {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 1rem;
   flex-wrap: wrap;
   border-left: 4px solid var(--border);
 }
+/* Races too close together. The gold frame of --accent, so it needs no new color. */
+.season-warnings {
+  border-left: 4px solid var(--accent);
+  margin-block: 1rem;
+}
+.season-warnings h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.season-warnings ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.season-entry details {
+  margin-block: 0.5rem;
+}
+
+.splits {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.splits th,
+.splits td {
+  padding: 0.15rem 1.5rem 0.15rem 0;
+  text-align: left;
+}
+.splits tbody th {
+  font-weight: normal;
+}
+
 /* A races are the ones the season is built around: make them stand out. */
 .season-entry--a {
   border-left-color: var(--accent);

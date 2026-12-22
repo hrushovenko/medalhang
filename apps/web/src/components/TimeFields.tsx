@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { formatPace } from "../pace";
+
 // Hours, minutes and seconds as separate fields: a single "1:45" would be ambiguous
 // (1 h 45 min for a half marathon, 1 min 45 s for nothing anyone runs).
 
@@ -19,16 +22,25 @@ function split(totalSec: number | null | undefined) {
 
 export function TimeFields({
   legend,
+  distanceM,
   defaultSec,
   error,
 }: {
   legend: string;
+  distanceM: number;
   defaultSec?: number | null;
   error?: string;
 }) {
   const d = split(defaultSec);
+  // Only for the pace below. The inputs keep their own values and the form reads them on submit.
+  const [sec, setSec] = useState(defaultSec ?? null);
   return (
-    <fieldset>
+    <fieldset
+      onInput={(e) => {
+        const { form } = e.currentTarget;
+        if (form) setSec(targetSeconds(new FormData(form)));
+      }}
+    >
       <legend>{legend}</legend>
       <div className="time-row">
         <label>
@@ -65,6 +77,8 @@ export function TimeFields({
           />
         </label>
       </div>
+      {/* <output> is a live region: screen readers announce the new pace. */}
+      <output className="muted">{sec !== null && `Pace: ${formatPace(sec, distanceM)}`}</output>
       {error && <small className="form-error">{error}</small>}
     </fieldset>
   );

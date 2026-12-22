@@ -12,7 +12,7 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "pnpm --filter @medalhang/api test",
+    "test": "pnpm --filter @medalhang/web test && pnpm --filter @medalhang/api test",
     "e2e": "pnpm --filter @medalhang/web e2e",
     "db:up": "docker compose up -d db",
     "db:generate": "pnpm --filter @medalhang/api db:generate",

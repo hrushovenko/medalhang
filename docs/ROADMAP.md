@@ -26,8 +26,8 @@ Goal: a runner adds races to their season and sees it on a timeline.
 - ✅ "Add to my season" on the race page (choose distance, priority, target time)
 - ✅ `/season`: timeline by months (year in the URL), A races highlighted; change an entry (priority, status, target time) or remove it; "+ Add a race" opens the race list for that year
 - ✅ The race list and the race page mark races already in the season and the distance chosen
-- Warnings: "two A races less than 4 weeks apart", "marathon after marathon in 3 weeks"
-- Target pace calculator: target time → pace per km + splits (pure function, unit-tested)
+- ✅ Warnings: "two A races less than 4 weeks apart", "marathon after marathon in 3 weeks"
+- ✅ Target pace calculator: target time → pace per km + splits (pure function, unit-tested)
 
 **Interview angle:** data modelling, ownership checks, pure domain logic with tests.
 

@@ -42,7 +42,7 @@ Run them from the repo root. Run them for real every time, even if they passed e
 | Format | `pnpm format:check` (fix with `pnpm format`) | always |
 | Lint | `pnpm lint` | always |
 | Types | `pnpm typecheck` | always |
-| API integration tests | `pnpm test` | always (needs Postgres: `pnpm db:up`) |
+| Web unit + API integration tests | `pnpm test` | always (needs Postgres: `pnpm db:up`) |
 | e2e | `pnpm e2e` | when `apps/web`, API routes or responses, the seed or e2e config changed |
 | Build | `pnpm build` | when build config, dependencies or imports across packages changed |
 

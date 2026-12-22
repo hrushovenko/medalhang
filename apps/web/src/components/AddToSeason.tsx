@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { prioritySchema, type Race } from "@medalhang/shared";
 import { useMe } from "../auth";
@@ -16,6 +16,10 @@ export function AddToSeason({ race }: { race: Race }) {
   const { data: me, isPending: mePending, error: meError } = useMe();
   const season = useSeason(undefined, Boolean(me));
   const add = useAddToSeason();
+  // The chosen distance: drives both the radios and the pace, so they can't disagree.
+  // Until a choice is made the first one is preselected.
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const picked = race.distances.find((d) => d.id === pickedId) ?? race.distances[0];
 
   // undefined (still loading) is not the same as null (guest): don't flash "Log in".
   if (mePending) return <p>Loading your season…</p>;
@@ -67,12 +71,12 @@ export function AddToSeason({ race }: { race: Race }) {
     <section aria-labelledby="add-to-season" className="card season-add">
       <h2 id="add-to-season">My season</h2>
 
-      {/* key: re-mount when the entry appears or goes, so the radios start fresh. */}
+      {/* key: re-mount when the entry appears or goes, so the time fields start fresh. */}
       <form key={entry?.id ?? "none"} className="form" onSubmit={onSubmit}>
         <fieldset>
           <legend>Distance</legend>
           <ul className="distance-options">
-            {race.distances.map((d, i) => {
+            {race.distances.map((d) => {
               const chosen = entry?.distance.id === d.id;
               const variant = chosen
                 ? " distance-option--planned"
@@ -87,7 +91,8 @@ export function AddToSeason({ race }: { race: Race }) {
                       name="raceDistanceId"
                       value={d.id}
                       disabled={Boolean(entry)}
-                      defaultChecked={entry ? chosen : i === 0}
+                      checked={entry ? chosen : d.id === picked?.id}
+                      onChange={() => setPickedId(d.id)}
                       required
                     />
                     <span className="distance-option__name">
@@ -120,10 +125,13 @@ export function AddToSeason({ race }: { race: Race }) {
                 ))}
               </select>
             </label>
-            <TimeFields
-              legend="Target time (optional)"
-              error={fieldError(add.error, "targetTimeSec")}
-            />
+            {picked && (
+              <TimeFields
+                legend="Target time (optional)"
+                distanceM={picked.distanceM}
+                error={fieldError(add.error, "targetTimeSec")}
+              />
+            )}
             <FormError error={add.error} />
             <button type="submit" className="btn" disabled={add.isPending}>
               {add.isPending ? "Adding…" : "Add to season"}

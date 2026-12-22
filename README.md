@@ -32,7 +32,7 @@ Demo admin: `admin@medalhang.local` / `admin12345`
 | Command | What it does |
 |---|---|
 | `pnpm dev` | API + web in watch mode |
-| `pnpm test` | API integration tests (uses `medalhang_test` DB) |
+| `pnpm test` | Web unit tests, then API integration tests (uses `medalhang_test` DB) |
 | `pnpm e2e` | Playwright tests on their own `medalhang_e2e` DB (recreated each run) and ports 3100/5174; only Postgres must be running |
 | `pnpm typecheck` | TypeScript across all packages |
 | `pnpm lint` | ESLint across all packages |

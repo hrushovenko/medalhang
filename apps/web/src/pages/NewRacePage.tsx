@@ -13,8 +13,8 @@ export function NewRacePage() {
   const create = useMutation({
     mutationFn: api.createRace,
     onSuccess: (race) => {
-      qc.invalidateQueries({ queryKey: ["races"] });
-      navigate(`/races/${race.slug}`);
+      void qc.invalidateQueries({ queryKey: ["races"] });
+      void navigate(`/races/${race.slug}`);
     },
   });
 
@@ -29,7 +29,12 @@ export function NewRacePage() {
         pending={create.isPending}
         error={create.error}
         // A new race has no distance ids yet: the create input is the same minus ids.
-        onSubmit={(input) => create.mutate({ ...input, distances: input.distances.map(({ id: _, ...d }) => d) })}
+        onSubmit={(input) =>
+          create.mutate({
+            ...input,
+            distances: input.distances.map(({ label, distanceM }) => ({ label, distanceM })),
+          })
+        }
       />
     </>
   );

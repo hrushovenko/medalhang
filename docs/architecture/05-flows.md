@@ -17,6 +17,10 @@ sequenceDiagram
 
     U->>W: enters email and password
     W->>A: POST /api/auth/login {email, password}
+    A->>A: AuthThrottleGuard
+    alt too many attempts
+        A-->>W: 429 + Retry-After
+    end
     A->>A: ZodValidationPipe(loginSchema)
     alt invalid JSON / fields
         A-->>W: 400 {error, details}
@@ -25,11 +29,11 @@ sequenceDiagram
     A->>S: login(input)
     S->>DB: SELECT * FROM users WHERE email = ?
     DB-->>S: user or nothing
-    S->>S: bcrypt.compare(password, hash)
+    S->>S: bcrypt.compare(password, hash)<br/>(a dummy hash if there is no such user)
     alt no such user or wrong password
         S-->>A: throw HttpError(401)
         A-->>W: 401 "Invalid email or password"
-        Note over A,W: the same error for both cases,<br/>so existing emails can't be enumerated
+        Note over A,W: the same error and the same work for both cases,<br/>so existing emails can't be enumerated
     else all good
         S->>DB: INSERT INTO sessions (id, user_id, expires_at)
         S-->>A: {user, session}

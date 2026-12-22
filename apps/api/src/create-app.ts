@@ -10,6 +10,10 @@ import { REQUEST_ID_HEADER, requestId } from "./lib/request-id.js";
 
 type AppOptions = {
   webOrigin: string;
+  // How many reverse proxies (load balancer, CDN) stand in front of the API. req.ip, which
+  // rate limiting counts by, is read from X-Forwarded-For only past that many proxies.
+  // Too low: all users share the proxy's address. Too high: clients can fake their address.
+  trustProxyHops: number;
 };
 
 // Options for creating the Nest app, used by createApp() and the test helper alike.
@@ -21,9 +25,13 @@ export const NEST_APP_OPTIONS = { bodyParser: false } as const;
 
 // Global HTTP setup, shared by the server and the tests so both run the same app.
 // Order matters: middleware registered with app.use() runs in this order, before Nest routing.
-export function configureApp<T extends NestExpressApplication>(app: T, { webOrigin }: AppOptions): T {
+export function configureApp<T extends NestExpressApplication>(
+  app: T,
+  { webOrigin, trustProxyHops }: AppOptions,
+): T {
   // Don't advertise the server stack to every client.
   app.disable("x-powered-by");
+  app.set("trust proxy", trustProxyHops);
   app.use(requestId);
   app.useBodyParser("json");
   app.use(cookieParser());
@@ -43,7 +51,12 @@ type CreateAppOptions = AppOptions & {
   logger?: boolean;
 };
 
-export async function createApp({ db, webOrigin, logger = false }: CreateAppOptions) {
+export async function createApp({
+  db,
+  webOrigin,
+  trustProxyHops,
+  logger = false,
+}: CreateAppOptions) {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot({ db, logger }), {
     // Hold Nest's startup logs until the pino logger is in place, so they are JSON too.
     ...NEST_APP_OPTIONS,
@@ -51,5 +64,5 @@ export async function createApp({ db, webOrigin, logger = false }: CreateAppOpti
     logger: logger ? undefined : false,
   });
   if (logger) app.useLogger(app.get(Logger));
-  return configureApp(app, { webOrigin });
+  return configureApp(app, { webOrigin, trustProxyHops });
 }

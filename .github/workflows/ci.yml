@@ -35,6 +35,8 @@ jobs:
       - name: Create test database
         run: PGPASSWORD=medalhang psql -h localhost -U medalhang -c "CREATE DATABASE medalhang_test;"
 
+      - run: pnpm format:check
+      - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build

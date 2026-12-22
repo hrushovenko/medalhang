@@ -18,7 +18,7 @@ flowchart TB
         end
 
         subgraph nest["Nest, per route"]
-            guards["<b>Guards</b> (modules/auth/auth.guard.ts)<br/>AuthGuard: cookie → req.user or 401<br/>RolesGuard + @Roles: 403"]
+            guards["<b>Guards</b> (modules/auth/auth.guard.ts)<br/>AuthThrottleGuard (login, register): 429<br/>AuthGuard: cookie → req.user or 401<br/>RolesGuard + @Roles: 403"]
             pipes["<b>ZodValidationPipe</b><br/>@Body / @Query / @Param → 400"]
             ctrl["<b>*.controller.ts</b><br/>HTTP only: status, cookies"]
             svc["<b>*.service.ts</b><br/>@Injectable: logic + DB"]
@@ -46,7 +46,7 @@ flowchart TB
 
     logger["LoggerModule<br/>nestjs-pino"]
     dbm["<b>DbModule</b> (global)<br/>DB token → Drizzle instance"]
-    authm["<b>AuthModule</b><br/>AuthController, AuthService,<br/>AuthGuard, RolesGuard"]
+    authm["<b>AuthModule</b><br/>AuthController, AuthService,<br/>AuthGuard, RolesGuard,<br/>AuthThrottleGuard (@nestjs/throttler)"]
     racesm["<b>RacesModule</b><br/>RacesController, RaceService"]
     seasonm["<b>SeasonModule</b><br/>/api/me/season CRUD"]
     health["HealthController<br/>GET /api/health"]
@@ -69,5 +69,6 @@ flowchart TB
 - **Ownership lives in the query.** `SeasonService` scopes every SELECT, UPDATE and DELETE with `WHERE id = ? AND user_id = ?`; zero rows means 404. Another user's entry is "not found", not "forbidden", so ids can't be probed.
 - **Races are edited by whoever added them** ([ADR 0003](../decisions/0003-runners-add-and-edit-races.md)). Any logged-in runner may add a race (until races are imported); `PUT /api/races/:id` lets the creator (`created_by`) or an admin replace it. Someone else gets 403, not 404: races are public, so their existence gives nothing away. The edit is one transaction; a distance in someone's season can be renamed but not removed (409, backed by an `ON DELETE RESTRICT` foreign key).
 - **Authorization is declared, not called.** `@UseGuards(AuthGuard)` sits on the route, so the protection is visible in the signature. `RolesGuard` + `@Roles("admin")` are there for admin-only routes, though none uses them today. Ownership ("is this my entry?", "did I add this race?") is checked in services.
+- **Login and register are rate limited** (`modules/auth/auth-throttle.ts`), per 15 minutes: 100 requests per address on each route, and 10 logins per address + email. The second key includes the address on purpose: by email alone, anyone could lock an account's owner out. The trade-off is that guessing from many addresses at once is not stopped. Counters live in the process's memory, so running several API instances needs a shared store. Behind a proxy, `TRUST_PROXY_HOPS` must be set, or all users count as one address.
 - **A single exception filter.** Services throw `HttpError(404, ...)` instead of building the response themselves. Unexpected errors become a generic 500 with a `requestId`, so internal details don't leak, but the error is easy to find in the logs.
 - **What will change next:** role checks (`@Roles`, `role === "admin"` in services) should eventually become capability checks (`race:edit-any`, `club:view-athletes`), because coaches will appear whose rights are limited to their own club.

@@ -86,7 +86,10 @@ export class SeasonService {
       .onConflictDoNothing({ target: [seasonEntries.userId, seasonEntries.raceId] })
       .returning({ id: seasonEntries.id });
     if (!created) {
-      throw new HttpError(409, "This race is already in your season: you can run one distance per race");
+      throw new HttpError(
+        409,
+        "This race is already in your season: you can run one distance per race",
+      );
     }
 
     return this.getOwn(userId, created.id);

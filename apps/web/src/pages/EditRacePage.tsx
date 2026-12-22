@@ -11,19 +11,24 @@ export function EditRacePage() {
   const { data: me, isPending: mePending } = useMe();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data: race, error, isPending } = useQuery({
+  const {
+    data: race,
+    error,
+    isPending,
+  } = useQuery({
     queryKey: ["race", slug],
     queryFn: () => api.race(slug),
   });
 
   const save = useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateRaceInput }) => api.updateRace(id, input),
+    mutationFn: ({ id, input }: { id: string; input: UpdateRaceInput }) =>
+      api.updateRace(id, input),
     onSuccess: (updated) => {
       qc.setQueryData(["race", updated.slug], updated);
       // The list and runners' seasons show the race's name, date and distances too.
-      qc.invalidateQueries({ queryKey: ["races"] });
-      qc.invalidateQueries({ queryKey: MY_KEY });
-      navigate(`/races/${updated.slug}`);
+      void qc.invalidateQueries({ queryKey: ["races"] });
+      void qc.invalidateQueries({ queryKey: MY_KEY });
+      void navigate(`/races/${updated.slug}`);
     },
   });
 

@@ -35,7 +35,7 @@ describe("request id", () => {
   });
 
   it("replaces an unsafe or oversized incoming id", async () => {
-    for (const bad of ["evil\" injected=1", "a".repeat(129), ""]) {
+    for (const bad of ['evil" injected=1', "a".repeat(129), ""]) {
       const res = await ctx.app.inject({
         method: "GET",
         url: "/api/health",

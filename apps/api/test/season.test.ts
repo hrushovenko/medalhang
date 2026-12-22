@@ -33,7 +33,12 @@ let bob: { cookie: string };
 
 async function createRace(input: CreateRaceInput): Promise<Race> {
   const { cookie } = await loginAs(ctx.app, ctx.db, "admin");
-  const res = await ctx.app.inject({ method: "POST", url: "/api/races", headers: { cookie }, payload: input });
+  const res = await ctx.app.inject({
+    method: "POST",
+    url: "/api/races",
+    headers: { cookie },
+    payload: input,
+  });
   return res.json();
 }
 
@@ -117,21 +122,34 @@ describe("POST /api/me/season", () => {
     const tenK = { raceDistanceId: distanceId(springRace, "10K"), priority: "B" };
     expect((await addEntry(alice.cookie, tenK)).statusCode).toBe(201);
 
-    const half = await addEntry(alice.cookie, { raceDistanceId: distanceId(springRace, "Half marathon"), priority: "A" });
+    const half = await addEntry(alice.cookie, {
+      raceDistanceId: distanceId(springRace, "Half marathon"),
+      priority: "A",
+    });
     expect(half.statusCode).toBe(409);
-    expect(half.json().error).toBe("This race is already in your season: you can run one distance per race");
+    expect(half.json().error).toBe(
+      "This race is already in your season: you can run one distance per race",
+    );
 
     // Another race is fine, and the rejected entry was not stored.
-    const other = await addEntry(alice.cookie, { raceDistanceId: distanceId(autumnRace, "Marathon"), priority: "A" });
+    const other = await addEntry(alice.cookie, {
+      raceDistanceId: distanceId(autumnRace, "Marathon"),
+      priority: "A",
+    });
     expect(other.statusCode).toBe(201);
-    const labels = (await listSeason(alice.cookie)).json().map((e: SeasonEntry) => `${e.race.name} ${e.distance.label}`);
+    const labels = (await listSeason(alice.cookie))
+      .json()
+      .map((e: SeasonEntry) => `${e.race.name} ${e.distance.label}`);
     expect(labels).toEqual([`${springRace.name} 10K`, `${autumnRace.name} Marathon`]);
   });
 
   it("refuses a second distance of one race even when both requests arrive at once", async () => {
     const [a, b] = await Promise.all([
       addEntry(alice.cookie, { raceDistanceId: distanceId(springRace, "10K"), priority: "B" }),
-      addEntry(alice.cookie, { raceDistanceId: distanceId(springRace, "Half marathon"), priority: "A" }),
+      addEntry(alice.cookie, {
+        raceDistanceId: distanceId(springRace, "Half marathon"),
+        priority: "A",
+      }),
     ]);
     expect([a.statusCode, b.statusCode].sort()).toEqual([201, 409]);
     expect((await listSeason(alice.cookie)).json()).toHaveLength(1);
@@ -154,9 +172,15 @@ describe("POST /api/me/season", () => {
 
 describe("GET /api/me/season", () => {
   beforeEach(async () => {
-    await addEntry(alice.cookie, { raceDistanceId: distanceId(autumnRace, "Marathon"), priority: "A" });
+    await addEntry(alice.cookie, {
+      raceDistanceId: distanceId(autumnRace, "Marathon"),
+      priority: "A",
+    });
     await addEntry(alice.cookie, { raceDistanceId: distanceId(springRace, "10K"), priority: "C" });
-    await addEntry(bob.cookie, { raceDistanceId: distanceId(springRace, "Half marathon"), priority: "A" });
+    await addEntry(bob.cookie, {
+      raceDistanceId: distanceId(springRace, "Half marathon"),
+      priority: "A",
+    });
   });
 
   it("lists only my entries, sorted by race date", async () => {
@@ -194,7 +218,12 @@ describe("PATCH and DELETE /api/me/season/:id", () => {
   });
 
   function patch(cookie: string, id: string, payload: Record<string, unknown>) {
-    return ctx.app.inject({ method: "PATCH", url: `/api/me/season/${id}`, headers: { cookie }, payload });
+    return ctx.app.inject({
+      method: "PATCH",
+      url: `/api/me/season/${id}`,
+      headers: { cookie },
+      payload,
+    });
   }
 
   it("updates fields and clears the target time with null", async () => {
@@ -233,7 +262,7 @@ describe("PATCH and DELETE /api/me/season/:id", () => {
     });
     expect(del.statusCode).toBe(404);
 
-    const [mine] = (await listSeason(alice.cookie)).json() as SeasonEntry[];
+    const [mine] = (await listSeason(alice.cookie)).json<SeasonEntry[]>();
     expect(mine).toMatchObject({ id: entry.id, priority: "B", targetTimeSec: 6000 });
     expect((await listSeason(bob.cookie)).json()).toEqual([]);
   });

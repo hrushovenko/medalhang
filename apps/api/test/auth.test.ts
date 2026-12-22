@@ -1,4 +1,6 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import bcrypt from "bcryptjs";
+import { sql } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setupTestApp } from "./helpers.js";
 
 const ctx = await setupTestApp();
@@ -42,6 +44,16 @@ describe("auth", () => {
     expect(res.statusCode).toBe(409);
   });
 
+  it("answers 409, not 500, when two registrations with one email arrive at once", async () => {
+    // Open two DB connections first. Otherwise the second request waits for its connection
+    // while the first one finishes, and the requests don't actually overlap.
+    await Promise.all([1, 2].map(() => ctx.db.execute(sql`SELECT pg_sleep(0.05)`)));
+    const register = () =>
+      ctx.app.inject({ method: "POST", url: "/api/auth/register", payload: credentials });
+    const statuses = (await Promise.all([register(), register()])).map((r) => r.statusCode);
+    expect(statuses.sort()).toEqual([201, 409]);
+  });
+
   it("returns the same 401 for wrong password and unknown email", async () => {
     await ctx.app.inject({ method: "POST", url: "/api/auth/register", payload: credentials });
 
@@ -59,6 +71,24 @@ describe("auth", () => {
     expect(wrongPassword.statusCode).toBe(401);
     expect(unknownEmail.statusCode).toBe(401);
     expect(wrongPassword.json().error).toBe(unknownEmail.json().error);
+  });
+
+  // The slow part of a login is bcrypt. Skipping it for unknown emails would let response
+  // times reveal who has an account. Measuring time is flaky, so check that the work is done.
+  it("does a full-cost password check for an unknown email too", async () => {
+    const compare = vi.spyOn(bcrypt, "compare");
+    try {
+      const res = await ctx.app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { email: "ghost@test.dev", password: "nope-nope" },
+      });
+      expect(res.statusCode).toBe(401);
+      expect(compare).toHaveBeenCalledTimes(1);
+      expect(bcrypt.getRounds(compare.mock.calls[0]![1])).toBe(10);
+    } finally {
+      compare.mockRestore();
+    }
   });
 
   it("validates input with 400 and field errors", async () => {

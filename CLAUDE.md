@@ -23,18 +23,19 @@ MedalHang: runners find races, plan a season (A/B/C priorities, target times) an
 Run from the repo root (pnpm workspace, Node ≥22).
 - `pnpm dev`: API on :3000 + web on :5173 (the API rebuilds with tsup + SWC and restarts on change)
 - `pnpm typecheck`, `pnpm build`
-- `pnpm test`: API integration tests (Vitest) · `pnpm e2e`: Playwright
+- `pnpm test`: web unit tests (pure functions, `apps/web/src/*.test.ts`), then API integration tests (both Vitest) · `pnpm e2e`: Playwright
 - `pnpm db:up` (Postgres in Docker), `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed`
 - Single API test: `pnpm --filter @medalhang/api exec vitest run test/races.test.ts -t "paginates"`; watch mode: `pnpm --filter @medalhang/api test:watch`
 - Single e2e test: `pnpm --filter @medalhang/web exec playwright test -g "admin adds a race"`
-- No linter or formatter is set up yet; `pnpm typecheck` is the static check.
+- `pnpm lint`: ESLint with type-checked rules (`eslint.config.mjs`) · `pnpm format`: Prettier, writes (`pnpm format:check` only checks). CI runs both checks. Markdown, `.claude/` and generated migrations are not formatted.
+- Fix a lint finding in the code. Turn a rule off only in `eslint.config.mjs`, with a comment saying why.
 
 ## Architecture
 - **Shared contracts:** `@medalhang/shared` is consumed as TypeScript source (no build step). API validates with its Zod schemas; web uses the inferred types.
 - **API app:** `AppModule.forRoot({ db, logger })` (`src/app.module.ts`) wires the modules, the pino logger and `DbModule` (the Drizzle instance as the `DB` token: services take `@Inject(DB) db: Db`). `configureApp()` in `src/create-app.ts` adds the global HTTP setup (request id, cookies, CORS, the `api` prefix, `AllExceptionsFilter`); `createApp()` (server) and the test helper both use it, so tests run the same app. Bodies are JSON only: `NEST_APP_OPTIONS` turns off Nest's default parsers (form-encoded bodies would allow login CSRF from a cross-site form) and `configureApp()` enables the JSON parser; use `NEST_APP_OPTIONS` wherever a Nest app is created. `AllExceptionsFilter` maps `HttpError` and 4xx (Nest's and Express's, e.g. bad JSON) to `{ error, details }`, everything else to a generic 500 with `requestId`.
 - **Decorators need SWC:** Nest's DI reads constructor types from decorator metadata, which esbuild doesn't emit. So tsup (build/dev) and Vitest compile with `unplugin-swc`, and `tsx` is only for scripts outside Nest (migrate, seed). Services are plain classes: `seed.ts` uses `new RaceService(db)`.
 - **Request id:** `lib/request-id.ts` gives each request an id (a valid incoming `x-request-id`, else a UUID). Express middleware sets it before routing, so it is on every response (unknown routes too): `req.id`, the `reqId` on every `req.log` line (nestjs-pino / pino-http, cookies redacted), the `x-request-id` response header and `requestId` in 500 bodies. Log through `req.log`, not `console`, to keep it.
-- **Auth:** server-side sessions. The `mh_session` httpOnly cookie holds a random id; `AuthGuard` resolves it into `req.user` (one indexed query) only on routes that use the guard.
+- **Auth:** server-side sessions. The `mh_session` httpOnly cookie holds a random id; `AuthGuard` resolves it into `req.user` (one indexed query) only on routes that use the guard. Login and register are rate limited by `AuthThrottleGuard` (`modules/auth/auth-throttle.ts`, in-memory counters per address; `TRUST_PROXY_HOPS` tells how many proxies to trust for the address).
 - **Services** return API types from `@medalhang/shared`, not raw rows.
 - **ESM:** API imports use `.js` extensions on relative paths.
 - **Web:** `apps/web/src/api.ts` is the typed fetch client (throws `ApiRequestError` with status + field `details`). Vite proxies `/api` to :3000, so the browser is same-origin and cookies need no CORS setup in dev.

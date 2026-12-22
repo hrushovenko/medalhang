@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import type { PublicUser, Race, UpdateRaceInput } from "@medalhang/shared";
 import { fieldError, FormError } from "./FieldError";
+import { formText } from "../form";
 
 // Whoever added a race may edit it; admins may edit any race (the API checks the same).
 export function canEditRace(me: PublicUser | null | undefined, race: Race): boolean {
@@ -33,7 +34,9 @@ export function RaceForm({
 }) {
   const [distances, setDistances] = useState<DistanceRow[]>(() =>
     initial
-      ? initial.distances.map((d) => row({ id: d.id, label: d.label, km: String(d.distanceM / 1000) }))
+      ? initial.distances.map((d) =>
+          row({ id: d.id, label: d.label, km: String(d.distanceM / 1000) }),
+        )
       : [row({ label: "10K", km: "10" })],
   );
 
@@ -44,7 +47,7 @@ export function RaceForm({
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const text = (name: string) => String(form.get(name) ?? "").trim();
+    const text = (name: string) => formText(form, name).trim();
     onSubmit({
       name: text("name"),
       city: text("city"),
@@ -76,12 +79,24 @@ export function RaceForm({
       </label>
       <label>
         Website
-        <input name="website" type="url" placeholder="https://" defaultValue={initial?.website ?? ""} />
-        {fieldError(error, "website") && <small className="form-error">{fieldError(error, "website")}</small>}
+        <input
+          name="website"
+          type="url"
+          placeholder="https://"
+          defaultValue={initial?.website ?? ""}
+        />
+        {fieldError(error, "website") && (
+          <small className="form-error">{fieldError(error, "website")}</small>
+        )}
       </label>
       <label>
         Description
-        <textarea name="description" rows={3} maxLength={2000} defaultValue={initial?.description ?? ""} />
+        <textarea
+          name="description"
+          rows={3}
+          maxLength={2000}
+          defaultValue={initial?.description ?? ""}
+        />
       </label>
 
       <fieldset>
@@ -90,7 +105,11 @@ export function RaceForm({
           <div key={d.key} className="distance-row">
             <label>
               Label
-              <input value={d.label} onChange={(e) => updateRow(d.key, { label: e.target.value })} required />
+              <input
+                value={d.label}
+                onChange={(e) => updateRow(d.key, { label: e.target.value })}
+                required
+              />
             </label>
             <label>
               Km
@@ -115,7 +134,11 @@ export function RaceForm({
             )}
           </div>
         ))}
-        <button type="button" className="btn btn--ghost" onClick={() => setDistances((rows) => [...rows, row()])}>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={() => setDistances((rows) => [...rows, row()])}
+        >
           + Add distance
         </button>
         {fieldError(error, "distances") && (

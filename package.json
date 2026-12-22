@@ -9,11 +9,23 @@
     "dev": "pnpm --parallel --filter @medalhang/api --filter @medalhang/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @medalhang/api test",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm --filter @medalhang/web test && pnpm --filter @medalhang/api test",
     "e2e": "pnpm --filter @medalhang/web e2e",
     "db:up": "docker compose up -d db",
     "db:generate": "pnpm --filter @medalhang/api db:generate",
     "db:migrate": "pnpm --filter @medalhang/api db:migrate",
     "db:seed": "pnpm --filter @medalhang/api db:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

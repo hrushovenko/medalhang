@@ -6,6 +6,13 @@ export function formatDate(iso: string) {
   });
 }
 
+/** Today in the user's time zone as YYYY-MM-DD (toISOString would give the UTC day). */
+export function today(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export function formatKm(meters: number) {
   const km = meters / 1000;
   return `${Number.isInteger(km) ? km : km.toFixed(1)} km`;

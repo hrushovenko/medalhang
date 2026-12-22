@@ -7,6 +7,7 @@ import { useMe } from "../auth";
 import { ErrorCode } from "../components/FieldError";
 import { formatDate, formatKm } from "../format";
 import { useSeason } from "../season";
+import { formText } from "../form";
 
 const DISTANCE_PRESETS = [
   { value: "", label: "Any distance" },
@@ -55,8 +56,8 @@ export function RacesPage() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const next = new URLSearchParams();
-    const q = String(form.get("q") ?? "").trim();
-    const distance = String(form.get("distance") ?? "");
+    const q = formText(form, "q").trim();
+    const distance = formText(form, "distance");
     if (q) next.set("q", q);
     // The date range comes from a link (e.g. "Add a race" on the season page): keep it.
     for (const key of ["from", "to"]) {
@@ -72,7 +73,9 @@ export function RacesPage() {
   }
 
   const currentDistance =
-    params.get("minKm") && params.get("maxKm") ? `${params.get("minKm")}-${params.get("maxKm")}` : "";
+    params.get("minKm") && params.get("maxKm")
+      ? `${params.get("minKm")}-${params.get("maxKm")}`
+      : "";
 
   return (
     <>
@@ -132,12 +135,15 @@ export function RacesPage() {
                     {mine && (
                       <>
                         {" "}
-                        <span className="planned-badge">✓ In your season · {mine.distance.label}</span>
+                        <span className="planned-badge">
+                          ✓ In your season · {mine.distance.label}
+                        </span>
                       </>
                     )}
                   </h3>
                   <p className="muted">
-                    <time dateTime={race.startDate}>{formatDate(race.startDate)}</time> · {race.city}
+                    <time dateTime={race.startDate}>{formatDate(race.startDate)}</time> ·{" "}
+                    {race.city}
                   </p>
                   <ul className="chips" aria-label="Distances">
                     {race.distances.map((d) => {

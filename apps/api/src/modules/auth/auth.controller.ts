@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from "@nestjs/common";
+import { SkipThrottle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import {
   type LoginInput,
@@ -8,6 +9,7 @@ import {
   registerSchema,
 } from "@medalhang/shared";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe.js";
+import { AuthThrottleGuard } from "./auth-throttle.js";
 import { AuthGuard, CurrentUser } from "./auth.guard.js";
 import { AuthService, SESSION_COOKIE } from "./auth.service.js";
 
@@ -31,6 +33,8 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post("register") // POST answers 201 by default in Nest
+  @UseGuards(AuthThrottleGuard)
+  @SkipThrottle({ account: true }) // no password to guess here, the per-IP limit is enough
   async register(
     @Body(new ZodValidationPipe(registerSchema)) input: RegisterInput,
     @Res({ passthrough: true }) res: Response,
@@ -42,6 +46,7 @@ export class AuthController {
 
   @Post("login")
   @HttpCode(200)
+  @UseGuards(AuthThrottleGuard)
   async login(
     @Body(new ZodValidationPipe(loginSchema)) input: LoginInput,
     @Res({ passthrough: true }) res: Response,

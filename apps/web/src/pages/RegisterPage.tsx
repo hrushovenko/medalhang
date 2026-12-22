@@ -2,6 +2,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useRegister } from "../auth";
 import { fieldError, FormError } from "../components/FieldError";
+import { formText } from "../form";
 
 export function RegisterPage() {
   const register = useRegister();
@@ -12,11 +13,11 @@ export function RegisterPage() {
     const form = new FormData(e.currentTarget);
     register.mutate(
       {
-        displayName: String(form.get("displayName")),
-        email: String(form.get("email")),
-        password: String(form.get("password")),
+        displayName: formText(form, "displayName"),
+        email: formText(form, "email"),
+        password: formText(form, "password"),
       },
-      { onSuccess: () => navigate("/") },
+      { onSuccess: () => void navigate("/") },
     );
   }
 

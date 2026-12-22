@@ -48,7 +48,7 @@ const WEAK_MATCHER =
 const TYPE_ESCAPE = /@ts-ignore|@ts-nocheck|\bas\s+any\b|:\s*any\b|<any>|eslint-disable/;
 const SLEEP = /waitForTimeout\s*\(|setTimeout\s*\(\s*[^,]+,\s*\d{3,}\s*\)/;
 const TEST_CONFIG_KNOB = /\b(timeout|testTimeout|hookTimeout|retries|retry|bail|exclude|testIgnore|testMatch|include|forbidOnly|passWithNoTests)\b/;
-const CI_CHECK = /pnpm (test|e2e|typecheck|build)|playwright test|vitest/;
+const CI_CHECK = /pnpm (test|e2e|typecheck|build|lint|format:check)|playwright test|vitest/;
 const STRICT_OFF = /"(strict|noUncheckedIndexedAccess|noImplicitAny|strictNullChecks)"\s*:\s*false/;
 const STRICT_ON = /"(strict|noUncheckedIndexedAccess|noImplicitAny|strictNullChecks)"\s*:\s*true/;
 
@@ -174,7 +174,7 @@ try {
     }
 
     if (PKG.test(file.path)) {
-      const scripts = [...added, ...removed].filter((l) => /"(test|test:\w+|e2e|typecheck|build)"\s*:/.test(l));
+      const scripts = [...added, ...removed].filter((l) => /"(test|test:\w+|e2e|typecheck|build|lint|format:check)"\s*:/.test(l));
       if (scripts.length) flag(yellow, file.path, "test/typecheck/build script changed", scripts);
     }
   }

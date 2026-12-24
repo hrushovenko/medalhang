@@ -77,6 +77,15 @@ Examples: a New Year run on January 1 in several cities, an offline group traini
 - Registration-opens / price-goes-up reminders (email or web push), idempotent jobs
 - AI race-day plan: course GPX + target time + weather → pacing by km (streamed via SSE)
 
+### Season-planner agent
+Goal: a runner states a goal ("a spring half marathon under 1:40") and an agent proposes a season plan.
+- The agent decides which tool to call next: search races, read the runner's season, write to the plan
+- It checks for clashes with races already in the season and counts the weeks left until race day
+- The plan and its state live in Postgres, so it carries over between conversations
+- Coach as a second participant: the agent drafts the plan, the coach approves or edits it, the agent returns the final version to the runner (needs the coach role from Phase 3)
+
+**Interview angle:** agent with tool calling, persistent state, several participants in one case.
+
 ## Engineering backlog (pick up any time)
 - ✅ ESLint + Prettier, checked in CI
 - Pre-commit hook for lint and format
